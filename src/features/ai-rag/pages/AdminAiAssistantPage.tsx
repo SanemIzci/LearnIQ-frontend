@@ -46,6 +46,45 @@ const SAMPLE_PROMPTS = [
   'Türkçe dersinde başarı düşüşü yaşayan öğrenciler ve tespit edilen ortak konular nelerdir?',
 ];
 
+const MARKDOWN_COMPONENTS: React.ComponentProps<typeof ReactMarkdown>['components'] = {
+  h1: ({ children }) => (
+    <h3 className="text-base font-bold text-foreground mt-3 mb-1.5 first:mt-0">{children}</h3>
+  ),
+  h2: ({ children }) => (
+    <h4 className="text-sm font-bold text-foreground mt-3 mb-1.5 first:mt-0">{children}</h4>
+  ),
+  h3: ({ children }) => (
+    <h5 className="text-sm font-semibold text-foreground mt-2.5 mb-1 first:mt-0">{children}</h5>
+  ),
+  p: ({ children }) => <p className="leading-relaxed my-1.5 first:mt-0 last:mb-0">{children}</p>,
+  ul: ({ children }) => <ul className="list-disc pl-5 my-1.5 space-y-1">{children}</ul>,
+  ol: ({ children }) => <ol className="list-decimal pl-5 my-1.5 space-y-1">{children}</ol>,
+  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+  table: ({ children }) => (
+    <div className="my-2.5 w-full overflow-x-auto rounded-lg border border-border bg-background shadow-xs">
+      <table className="w-full border-collapse text-left text-xs">{children}</table>
+    </div>
+  ),
+  thead: ({ children }) => <thead className="bg-muted/70 text-foreground">{children}</thead>,
+  tbody: ({ children }) => <tbody className="divide-y divide-border/60">{children}</tbody>,
+  tr: ({ children }) => <tr className="even:bg-muted/25 hover:bg-muted/40 transition-colors">{children}</tr>,
+  th: ({ children }) => (
+    <th className="border-b border-border px-3 py-2 font-semibold whitespace-nowrap text-foreground">
+      {children}
+    </th>
+  ),
+  td: ({ children }) => (
+    <td className="px-3 py-2 align-top tabular-nums text-foreground/90 whitespace-nowrap">
+      {children}
+    </td>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className="border-l-2 border-primary/50 pl-3 my-2 text-muted-foreground italic">
+      {children}
+    </blockquote>
+  ),
+};
+
 export function AdminAiAssistantPage() {
   const role = useAppSelector((state) => state.auth.user?.role);
   const canAccess = role === 'ADMIN' || role === 'SUPER_ADMIN';
@@ -365,10 +404,10 @@ export function AdminAiAssistantPage() {
                   )}
 
                   <div
-                    className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 space-y-2 text-sm ${
+                    className={`rounded-2xl px-4 py-3 space-y-2 text-sm ${
                       isUser
-                        ? 'bg-primary text-primary-foreground rounded-br-none'
-                        : 'bg-muted/40 border border-border/70 rounded-bl-none text-foreground'
+                        ? 'max-w-[85%] sm:max-w-[75%] bg-primary text-primary-foreground rounded-br-none'
+                        : 'max-w-[92%] sm:max-w-[86%] bg-muted/40 border border-border/70 rounded-bl-none text-foreground'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-4 text-[10px] opacity-75 pb-1 border-b border-current/10">
@@ -381,8 +420,11 @@ export function AdminAiAssistantPage() {
                     {isUser ? (
                       <p className="whitespace-pre-wrap break-words">{msg.content}</p>
                     ) : (
-                      <div className="prose prose-sm dark:prose-invert max-w-none text-sm break-words leading-relaxed space-y-2">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      <div className="max-w-none text-sm break-words leading-relaxed space-y-2">
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={MARKDOWN_COMPONENTS}
+                        >
                           {msg.content}
                         </ReactMarkdown>
                       </div>
