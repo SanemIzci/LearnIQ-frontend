@@ -22,7 +22,6 @@ import { Badge } from '@/components/ui/badge';
 import { Alert } from '@/components/ui/alert';
 import { ApiError } from '@/lib/api/error-parser';
 import { useAdminChatMutation } from '../api/aiRagApi';
-import { ChatSourceCard } from '../components/ChatSourceCard';
 import { RagBackfillCard } from '../components/RagBackfillCard';
 import {
   useAnalyticsClassroomsQuery,
@@ -30,13 +29,11 @@ import {
   useAnalyticsSubjectsQuery,
 } from '@/features/analytics/api/analyticsApi';
 import { useAppSelector } from '@/store';
-import type { ChatSource } from '@/types/api';
 
 interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
-  sources?: ChatSource[];
   timestamp: string;
 }
 
@@ -159,7 +156,6 @@ export function AdminAiAssistantPage() {
         id: `assistant-${Date.now()}`,
         role: 'assistant',
         content: response.answer,
-        sources: response.sources,
         timestamp: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
       };
 
@@ -429,10 +425,6 @@ export function AdminAiAssistantPage() {
                         </ReactMarkdown>
                       </div>
                     )}
-
-                    {!isUser && msg.sources && msg.sources.length > 0 ? (
-                      <ChatSourceCard sources={msg.sources} />
-                    ) : null}
                   </div>
 
                   {isUser && (

@@ -519,7 +519,7 @@ describe('Phase 4: Analytics, Observations, Weaknesses & Admin RAG AI Assistant'
   });
 
   // Test 6: AdminAiAssistantPage multi-turn chat with filters & Markdown rendering
-  it('sends question with contextual filters to Admin AI Assistant and renders Markdown & sources', async () => {
+  it('sends question with contextual filters to Admin AI Assistant and renders Markdown without raw source cards', async () => {
     renderWithProviders(<AdminAiAssistantPage />);
 
     expect(screen.getByText('Admin RAG AI Asistanı')).toBeInTheDocument();
@@ -538,18 +538,10 @@ describe('Phase 4: Analytics, Observations, Weaknesses & Admin RAG AI Assistant'
       );
     });
 
-    // Check response rendered
+    // Check response rendered without technical RAG source citation cards
     await waitFor(() => {
       expect(screen.getByText(/12-A sınıfının son denemedeki matematik ortalaması/i)).toBeInTheDocument();
-      expect(screen.getByText(/RAG Bilgi Bankası Kaynakları & Atıflar/i)).toBeInTheDocument();
-    });
-
-    // Expand source citation
-    const sourceToggle = screen.getByText(/Kaynak #1: CLASSROOM_ANALYSIS/i);
-    fireEvent.click(sourceToggle);
-
-    await waitFor(() => {
-      expect(screen.getByText(/"classroom": "12-A Sayısal"/i)).toBeInTheDocument();
+      expect(screen.queryByText(/RAG Bilgi Bankası Kaynakları & Atıflar/i)).not.toBeInTheDocument();
     });
   });
 
