@@ -163,6 +163,13 @@ export function AdminAiAssistantPage() {
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMessage(err.message);
+      } else if (
+        err instanceof Error &&
+        (err.name === 'TimeoutError' || err.name === 'AbortError')
+      ) {
+        setErrorMessage(
+          'AI Asistanı yanıt süresi aşıldı. Çok adımlı sorgular zaman alabilir; lütfen tekrar deneyiniz.'
+        );
       } else {
         setErrorMessage('AI Asistanı yanıt verirken bir hata oluştu. Lütfen tekrar deneyiniz.');
       }

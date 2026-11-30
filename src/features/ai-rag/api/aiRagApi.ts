@@ -6,14 +6,20 @@ import type {
   RagBackfillResponse,
 } from '@/types/api';
 
+const AI_REQUEST_TIMEOUT_MS = 120_000;
+
 export const aiRagApi = {
   chatWithAi: async (payload: AdminChatRequest): Promise<AdminChatResponse> => {
-    return apiClient.post<AdminChatResponse>('/api/v1/admin/ai/chat', payload);
+    return apiClient.post<AdminChatResponse>('/api/v1/admin/ai/chat', payload, {
+      timeoutMs: AI_REQUEST_TIMEOUT_MS,
+    });
   },
 
   triggerBackfill: async (batchSize: number = 50): Promise<RagBackfillResponse> => {
     return apiClient.post<RagBackfillResponse>(
-      `/api/v1/admin/ai/rag/backfill?batchSize=${encodeURIComponent(String(batchSize))}`
+      `/api/v1/admin/ai/rag/backfill?batchSize=${encodeURIComponent(String(batchSize))}`,
+      undefined,
+      { timeoutMs: AI_REQUEST_TIMEOUT_MS }
     );
   },
 };
