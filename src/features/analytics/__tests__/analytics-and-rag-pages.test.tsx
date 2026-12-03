@@ -522,7 +522,7 @@ describe('Phase 4: Analytics, Observations, Weaknesses & Admin RAG AI Assistant'
   it('sends question with contextual filters to Admin AI Assistant and renders Markdown without raw source cards', async () => {
     renderWithProviders(<AdminAiAssistantPage />);
 
-    expect(screen.getByText('Admin RAG AI Asistanı')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'AI Asistanı' })).toBeInTheDocument();
 
     // Check sample prompt buttons
     const samplePrompt = screen.getByText(
@@ -538,29 +538,27 @@ describe('Phase 4: Analytics, Observations, Weaknesses & Admin RAG AI Assistant'
       );
     });
 
-    // Check response rendered without technical RAG source citation cards
+    // Check response rendered without technical source citation cards
     await waitFor(() => {
       expect(screen.getByText(/12-A sınıfının son denemedeki matematik ortalaması/i)).toBeInTheDocument();
-      expect(screen.queryByText(/RAG Bilgi Bankası Kaynakları & Atıflar/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Bilgi Bankası Kaynakları & Atıflar/i)).not.toBeInTheDocument();
     });
   });
 
-  // Test 7: AdminAiAssistantPage Vector Backfill Tool
+  // Test 7: AdminAiAssistantPage Data Sync Tool
   it('toggles vector backfill card and triggers RAG re-indexing', async () => {
     renderWithProviders(<AdminAiAssistantPage />);
 
     const toggleBackfillBtn = screen.getByRole('button', {
-      name: /Vektör Senkronizasyonu \(Backfill\)/i,
+      name: /Veri Senkronizasyonu/i,
     });
     fireEvent.click(toggleBackfillBtn);
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/RAG Doküman İndeksleme & Vektör Senkronizasyonu \(Backfill\)/i)
-      ).toBeInTheDocument();
+      expect(screen.getByText(/Bilgi Bankası Güncelleme/i)).toBeInTheDocument();
     });
 
-    const runBtn = screen.getByRole('button', { name: /Vektör İndekslemeyi Başlat/i });
+    const runBtn = screen.getByRole('button', { name: /Verileri Güncelle/i });
     fireEvent.click(runBtn);
 
     await waitFor(() => {

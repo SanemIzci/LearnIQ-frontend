@@ -46,10 +46,10 @@ export function SuperAdminExpiryBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="no-print flex items-center justify-between gap-3 border-b border-amber-500/40 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-950"
+      className="no-print flex items-center justify-between gap-3 border-b border-warning-border bg-warning-bg px-4 py-2 text-xs font-medium text-warning-text"
     >
       <div className="flex items-center gap-2">
-        <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <Clock className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span>
           Platform Yöneticisi (SUPER_ADMIN) oturumunuz güvenlik gereği yenileme (refresh) token&apos;ı
           kullanmaz ve <strong>{remainingSeconds} saniye</strong> içinde sona erecektir.
@@ -57,7 +57,7 @@ export function SuperAdminExpiryBanner() {
       </div>
       <Link
         to="/platform/login"
-        className="underline underline-offset-2 hover:text-amber-800"
+        className="font-semibold underline underline-offset-2 hover:opacity-80"
       >
         Yeniden Giriş Yap
       </Link>

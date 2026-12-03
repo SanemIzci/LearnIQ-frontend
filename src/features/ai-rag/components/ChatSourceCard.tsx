@@ -18,7 +18,7 @@ export function ChatSourceCard({ sources }: ChatSourceCardProps) {
     <div className="space-y-2 pt-2 border-t border-border/40 text-xs">
       <div className="flex items-center gap-1.5 font-semibold text-muted-foreground">
         <Database className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-        <span>RAG Bilgi Bankası Kaynakları &amp; Atıflar ({sources.length}):</span>
+        <span>Bilgi Bankası Kaynakları &amp; Atıflar ({sources.length}):</span>
       </div>
 
       <div className="space-y-1.5">

@@ -5,6 +5,7 @@ import {
   BookOpen,
   Building2,
   ClipboardCheck,
+  FileSearch,
   FileSpreadsheet,
   GraduationCap,
   Home,
@@ -12,7 +13,6 @@ import {
   Menu,
   Scale,
   ShieldCheck,
-  Sparkles,
   UserCheck,
   Users,
   X,
@@ -30,7 +30,7 @@ import { TenantSwitchModal } from '@/features/auth';
 interface NavItem {
   label: string;
   to: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
   roles: UserRole[];
 }
 
@@ -86,9 +86,9 @@ const NAV_ITEMS: NavItem[] = [
     roles: ['ADMIN'],
   },
   {
-    label: 'AI RAG Asistanı',
+    label: 'AI Asistanı',
     to: '/staff/ai-assistant',
-    icon: Sparkles,
+    icon: FileSearch,
     roles: ['ADMIN'],
   },
   // Student Portal
@@ -198,17 +198,17 @@ export function AppShell() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground w-full overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-canvas text-text-primary w-full overflow-x-hidden">
       <a
         href="#content"
-        className="visually-hidden fixed left-4 top-4 z-50 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow"
+        className="visually-hidden fixed left-4 top-4 z-50 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-floating"
       >
         Ana içeriğe atla
       </a>
 
       <SuperAdminExpiryBanner />
 
-      <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-card px-4 lg:px-6">
+      <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border-subtle bg-surface px-4 lg:px-6">
         <div className="flex items-center gap-3">
           <Button
             ref={menuButtonRef}
@@ -221,19 +221,19 @@ export function AppShell() {
             onClick={() => dispatch(setMobileNavOpen(!mobileNavOpen))}
           >
             {mobileNavOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
+              <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             )}
           </Button>
-          <span className="text-base font-bold tracking-tight text-primary">LearnIQ</span>
+          <span className="text-base font-bold tracking-tight text-brand">LearnIQ</span>
           {tenantId ? (
             <div className="flex items-center gap-1.5">
               <Badge variant="secondary">Kurum: {tenantId}</Badge>
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground"
+                className="h-6 px-1.5 text-xs text-text-secondary hover:text-text-primary"
                 onClick={() => setTenantSwitchOpen(true)}
                 title="Farklı bir kuruma geçiş yap"
               >
@@ -248,11 +248,11 @@ export function AppShell() {
         {user ? (
           <div className="flex items-center gap-3">
             <div className="hidden text-right text-xs sm:block">
-              <p className="font-medium text-foreground">{user.username}</p>
-              <p className="text-muted-foreground">{user.role}</p>
+              <p className="font-medium text-text-primary">{user.username}</p>
+              <p className="text-text-secondary">{user.role}</p>
             </div>
             <Button variant="outline" size="sm" onClick={() => void handleLogout()}>
-              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Çıkış</span>
             </Button>
           </div>
@@ -263,8 +263,8 @@ export function AppShell() {
         <aside
           id="primary-sidebar"
           className={cn(
-            'no-print fixed inset-y-14 left-0 z-20 w-64 shrink-0 border-r bg-card p-4 transition-transform lg:static lg:block lg:translate-x-0',
-            mobileNavOpen ? 'block translate-x-0 shadow-lg' : 'hidden -translate-x-full lg:block'
+            'no-print fixed inset-y-14 left-0 z-20 w-64 shrink-0 border-r border-border-subtle bg-surface p-3 transition-transform lg:static lg:block lg:translate-x-0',
+            mobileNavOpen ? 'block translate-x-0 shadow-floating' : 'hidden -translate-x-full lg:block'
           )}
         >
           <nav aria-label="Ana menü">
@@ -280,13 +280,13 @@ export function AppShell() {
                       to={item.to}
                       aria-current={isActive ? 'page' : undefined}
                       className={cn(
-                        'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                        'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors',
                         isActive
-                          ? 'bg-primary text-primary-foreground'
-                          : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                          ? 'bg-brand-soft text-brand font-semibold'
+                          : 'font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
                       )}
                     >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>{item.label}</span>
                     </Link>
                   </li>
@@ -316,9 +316,9 @@ export function AppShell() {
           <div
             key={toast.id}
             className={cn(
-              'flex items-start justify-between gap-3 rounded-lg border p-3 text-sm shadow-md bg-card text-card-foreground',
+              'flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-sm text-text-primary shadow-floating',
               toast.variant === 'destructive' &&
-                'border-destructive bg-destructive text-destructive-foreground'
+                'border-danger-border bg-danger-bg text-danger-text'
             )}
           >
             <div>
@@ -333,7 +333,7 @@ export function AppShell() {
               onClick={() => dispatch(dismissToast(toast.id))}
               className="opacity-70 hover:opacity-100"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         ))}

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Database, Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import { CheckCircle2, Database, Loader2, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
@@ -25,38 +25,36 @@ export function RagBackfillCard() {
       if (err instanceof ApiError) {
         setErrorMessage(err.message);
       } else {
-        setErrorMessage('RAG backfill işlemi başlatılırken hata oluştu.');
+        setErrorMessage('Veri senkronizasyonu başlatılırken bir hata oluştu.');
       }
     }
   };
 
   return (
-    <Card className="shadow-sm">
-      <CardHeader className="pb-3">
+    <Card>
+      <CardHeader className="border-b border-border-subtle pb-4">
         <div className="flex items-center gap-2">
-          <Database className="h-5 w-5 text-primary" aria-hidden="true" />
-          <CardTitle as="h2" className="text-base">
-            RAG Doküman İndeksleme &amp; Vektör Senkronizasyonu (Backfill)
-          </CardTitle>
+          <Database className="h-[18px] w-[18px] text-brand" strokeWidth={1.75} aria-hidden="true" />
+          <CardTitle as="h2">Bilgi Bankası Güncelleme</CardTitle>
         </div>
         <CardDescription>
-          Öğrenci sınav sonuçları, ders kuralları ve öğretmen gözlemlerinin semantik vektör
-          indekslerini güncelleyin.
+          Öğrenci sınav sonuçları, ders kuralları ve öğretmen gözlemlerinin bilgi bankası
+          kayıtlarını güncelleyin.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 pt-4">
         {errorMessage ? (
           <div role="alert">
-            <Alert variant="destructive" title="Backfill Hatası">
+            <Alert variant="destructive" title="Güncelleme Hatası">
               {errorMessage}
             </Alert>
           </div>
         ) : null}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="w-full sm:w-48 space-y-1">
+          <div className="w-full space-y-1.5 sm:w-52">
             <Label htmlFor="backfill-batch-size" className="text-xs">
-              Paket Boyutu (Batch Size)
+              Kayıt Paketi Boyutu
             </Label>
             <Select
               id="backfill-batch-size"
@@ -77,34 +75,40 @@ export function RagBackfillCard() {
             className="gap-1.5"
           >
             {backfillMutation.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              <RefreshCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             )}
-            Vektör İndekslemeyi Başlat
+            Verileri Güncelle
           </Button>
         </div>
 
         {lastResult ? (
-          <div className="rounded-lg border bg-muted/20 p-4 space-y-2">
-            <div className="flex items-center gap-2 font-semibold text-xs text-foreground">
-              <Sparkles className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-              <span>Son İndeksleme Özeti:</span>
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-text-primary">
+              <CheckCircle2
+                className="h-4 w-4 text-success-text"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>Son Güncelleme Özeti:</span>
             </div>
-            <dl className="grid grid-cols-3 gap-2 text-xs">
-              <div className="rounded bg-card p-2 border">
-                <dt className="text-muted-foreground text-[11px]">Aday Doküman</dt>
-                <dd className="font-mono font-bold text-sm">{lastResult.candidates}</dd>
+            <dl className="grid grid-cols-3 divide-x divide-border-subtle overflow-hidden rounded-lg border border-border-subtle bg-surface-subtle/40">
+              <div className="px-4 py-3">
+                <dt className="text-[11px] font-medium text-text-secondary">Aday Doküman</dt>
+                <dd className="mt-0.5 font-mono text-base font-semibold tabular-nums text-text-primary">
+                  {lastResult.candidates}
+                </dd>
               </div>
-              <div className="rounded bg-card p-2 border">
-                <dt className="text-muted-foreground text-[11px]">Güncellenen</dt>
-                <dd className="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">
+              <div className="px-4 py-3">
+                <dt className="text-[11px] font-medium text-text-secondary">Güncellenen</dt>
+                <dd className="mt-0.5 font-mono text-base font-semibold tabular-nums text-success-text">
                   {lastResult.updated}
                 </dd>
               </div>
-              <div className="rounded bg-card p-2 border">
-                <dt className="text-muted-foreground text-[11px]">Başarısız</dt>
-                <dd className="font-mono font-bold text-sm text-rose-600 dark:text-rose-400">
+              <div className="px-4 py-3">
+                <dt className="text-[11px] font-medium text-text-secondary">Başarısız</dt>
+                <dd className="mt-0.5 font-mono text-base font-semibold tabular-nums text-danger-text">
                   {lastResult.failed}
                 </dd>
               </div>
