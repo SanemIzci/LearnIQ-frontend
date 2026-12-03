@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import {
   Award,
+  Check,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -103,21 +104,23 @@ export function StudentProfilePage() {
       ? historyError.message
       : 'Sınav geçmişi yüklenirken bir hata oluştu.';
 
+  const recentBadges = homeData?.recentBadges ?? [];
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-primary mb-1">
-            <UserCheck className="h-5 w-5" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-wider">
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Header — directly on bg-canvas, separated by subtle bottom hairline */}
+      <header className="flex flex-col gap-4 border-b border-border-subtle pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-brand">
+            <UserCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span className="text-xs font-semibold uppercase tracking-[0.04em]">
               Öğrenci Profili &amp; Gizlilik
             </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-text-primary">
             {homeData?.studentName ?? user?.username ?? 'Öğrenci Profili'}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="max-w-2xl text-sm text-text-secondary">
             Sınıf bilgilerinizi, liderlik tablosu görünürlük izninizi, kazandığınız rozetleri ve
             sınav sonuç geçmişinizi görüntüleyin.
           </p>
@@ -132,23 +135,25 @@ export function StudentProfilePage() {
             void refetchHistory();
           }}
           disabled={isHomeFetching}
+          className="gap-1.5 self-start shrink-0 sm:self-auto"
         >
           <RefreshCw
-            className={`mr-1.5 h-4 w-4 ${isHomeFetching ? 'animate-spin' : ''}`}
+            className={`h-4 w-4 ${isHomeFetching ? 'animate-spin' : ''}`}
+            strokeWidth={1.75}
             aria-hidden="true"
           />
           Yenile
         </Button>
-      </div>
+      </header>
 
       {isHomeError ? (
         <div
           role="alert"
-          className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-xl border border-danger-border bg-danger-bg p-4 text-sm text-danger-text sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
             <p className="font-semibold">Profil verileri alınamadı</p>
-            <p className="text-xs mt-0.5">{homeErrorMessage}</p>
+            <p className="mt-0.5 text-xs">{homeErrorMessage}</p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={() => void refetchHome()}>
             Tekrar Dene
@@ -156,49 +161,55 @@ export function StudentProfilePage() {
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Identity Summary */}
-        <Card>
-          <CardHeader>
+      <div className="grid gap-6 lg:grid-cols-2 items-start">
+        {/* Identity Summary — 2x2 flush grid with hairline dividers */}
+        <Card className="overflow-hidden">
+          <CardHeader className="border-b border-border-subtle pb-4">
             <div className="flex items-center gap-2">
-              <GraduationCap className="h-4 w-4 text-primary" aria-hidden="true" />
-              <CardTitle as="h2" className="text-base">
-                Öğrenci Kimlik &amp; Sınıf Bilgileri
-              </CardTitle>
+              <GraduationCap className="h-[18px] w-[18px] text-brand" strokeWidth={1.75} aria-hidden="true" />
+              <CardTitle as="h2">Öğrenci Kimlik &amp; Sınıf Bilgileri</CardTitle>
             </div>
             <CardDescription>
               Kurum tarafından tanımlanan öğrenci ve sınıf kaydınız.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             {isHomeLoading ? (
-              <div className="space-y-2 py-2" aria-busy="true">
-                <div className="h-5 w-48 animate-pulse rounded bg-muted" />
-                <div className="h-4 w-64 animate-pulse rounded bg-muted" />
+              <div className="space-y-2 p-5" aria-busy="true">
+                <div className="h-5 w-48 animate-pulse rounded bg-surface-subtle" />
+                <div className="h-4 w-64 animate-pulse rounded bg-surface-subtle" />
               </div>
             ) : (
-              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
-                <div className="rounded-lg border bg-muted/20 p-3">
-                  <dt className="text-xs text-muted-foreground">Ad Soyad</dt>
-                  <dd className="font-semibold mt-0.5">
+              <dl className="grid grid-cols-1 divide-y divide-border-subtle sm:grid-cols-2 sm:divide-y-0">
+                <div className="p-5 sm:border-b sm:border-r sm:border-border-subtle">
+                  <dt className="text-xs font-medium uppercase tracking-[0.04em] text-text-secondary">
+                    Ad Soyad
+                  </dt>
+                  <dd className="mt-1.5 text-sm font-semibold text-text-primary">
                     {homeData?.studentName ?? user?.username ?? '—'}
                   </dd>
                 </div>
-                <div className="rounded-lg border bg-muted/20 p-3">
-                  <dt className="text-xs text-muted-foreground">Sınıf / Şube</dt>
-                  <dd className="font-semibold mt-0.5">
+                <div className="p-5 sm:border-b sm:border-border-subtle">
+                  <dt className="text-xs font-medium uppercase tracking-[0.04em] text-text-secondary">
+                    Sınıf / Şube
+                  </dt>
+                  <dd className="mt-1.5 text-sm font-semibold text-text-primary">
                     {homeData?.classroomName ?? 'Sınıf Atanmamış'}
                   </dd>
                 </div>
-                <div className="rounded-lg border bg-muted/20 p-3">
-                  <dt className="text-xs text-muted-foreground">Kullanıcı Hesabı</dt>
-                  <dd className="font-mono text-xs font-medium mt-0.5">
+                <div className="p-5 sm:border-r sm:border-border-subtle">
+                  <dt className="text-xs font-medium uppercase tracking-[0.04em] text-text-secondary">
+                    Kullanıcı Hesabı
+                  </dt>
+                  <dd className="mt-1.5 break-all font-mono text-xs font-medium text-text-primary">
                     {user?.username ?? '—'}
                   </dd>
                 </div>
-                <div className="rounded-lg border bg-muted/20 p-3">
-                  <dt className="text-xs text-muted-foreground">Sonuç Girilen Sınav Sayısı</dt>
-                  <dd className="font-mono font-semibold mt-0.5">
+                <div className="p-5">
+                  <dt className="text-xs font-medium uppercase tracking-[0.04em] text-text-secondary">
+                    Sonuç Girilen Sınav Sayısı
+                  </dt>
+                  <dd className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-text-primary">
                     {historyData?.totalExamsTaken ?? 0}
                   </dd>
                 </div>
@@ -208,55 +219,74 @@ export function StudentProfilePage() {
         </Card>
 
         {/* Leaderboard Consent Card */}
-        <Card>
-          <CardHeader>
+        <Card className="overflow-hidden">
+          <CardHeader className="border-b border-border-subtle pb-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-                <CardTitle as="h2" className="text-base">
+                <ShieldCheck className="h-[18px] w-[18px] text-brand" strokeWidth={1.75} aria-hidden="true" />
+                <CardTitle as="h2">
                   Liderlik Tablosu İsim Görünürlüğü (KVKK Onayı)
                 </CardTitle>
               </div>
-              {lastUpdatedConsent !== null ? (
-                <Badge variant={lastUpdatedConsent ? 'success' : 'secondary'}>
-                  {lastUpdatedConsent ? 'Görünür (Açık)' : 'Anonim (Kapalı)'}
-                </Badge>
-              ) : null}
+              <Badge variant={lastUpdatedConsent === true ? 'success' : 'secondary'}>
+                {lastUpdatedConsent === true ? 'Açık' : 'Anonim'}
+              </Badge>
             </div>
             <CardDescription>
               Sınıf ilk 3 (Top 3) başarı sıralamasına girdiğinizde adınızın diğer öğrencilere ve
               paylaşılan karnelere açık olarak gösterilip gösterilmeyeceğini belirleyin.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex flex-wrap gap-3">
-              <Button
+          <CardContent className="space-y-3 p-5">
+            <div className="space-y-2.5">
+              <button
                 type="button"
-                variant={lastUpdatedConsent === true ? 'default' : 'outline'}
+                aria-pressed={lastUpdatedConsent === true}
                 disabled={consentMutation.isPending}
                 onClick={() => consentMutation.mutate(true)}
+                className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left text-sm transition-colors disabled:pointer-events-none disabled:opacity-50 ${
+                  lastUpdatedConsent === true
+                    ? 'border-brand bg-brand-soft/70 font-semibold text-brand'
+                    : 'border-border-subtle bg-surface font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
+                }`}
               >
-                <Eye className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                Sıralamada Görünür Yap (Açık)
-              </Button>
-              <Button
+                <span className="inline-flex items-center gap-2">
+                  <Eye className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Sıralamada Görünür Yap (Açık)</span>
+                </span>
+                {lastUpdatedConsent === true ? (
+                  <Check className="h-4 w-4 shrink-0 text-brand" strokeWidth={1.75} aria-hidden="true" />
+                ) : null}
+              </button>
+
+              <button
                 type="button"
-                variant={lastUpdatedConsent === false ? 'default' : 'outline'}
+                aria-pressed={lastUpdatedConsent === false}
                 disabled={consentMutation.isPending}
                 onClick={() => consentMutation.mutate(false)}
+                className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left text-sm transition-colors disabled:pointer-events-none disabled:opacity-50 ${
+                  lastUpdatedConsent === false
+                    ? 'border-brand bg-brand-soft/70 font-semibold text-brand'
+                    : 'border-border-subtle bg-surface font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
+                }`}
               >
-                <EyeOff className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                Sıralamada Anonimleştir (Kapalı)
-              </Button>
+                <span className="inline-flex items-center gap-2">
+                  <EyeOff className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Sıralamada Anonimleştir (Kapalı)</span>
+                </span>
+                {lastUpdatedConsent === false ? (
+                  <Check className="h-4 w-4 shrink-0 text-brand" strokeWidth={1.75} aria-hidden="true" />
+                ) : null}
+              </button>
             </div>
 
             {consentMessage ? (
               <div
                 role="status"
                 aria-live="polite"
-                className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-900 dark:text-emerald-200"
+                className="flex items-center gap-2 rounded-lg border border-success-border bg-success-bg px-3 py-2 text-xs text-success-text"
               >
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-success-text" strokeWidth={1.75} aria-hidden="true" />
                 <span>{consentMessage}</span>
               </div>
             ) : null}
@@ -264,7 +294,7 @@ export function StudentProfilePage() {
             {consentError ? (
               <div
                 role="alert"
-                className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                className="rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-xs text-danger-text"
               >
                 {consentError}
               </div>
@@ -273,49 +303,61 @@ export function StudentProfilePage() {
         </Card>
       </div>
 
-      {/* Earned Badges */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Award className="h-4 w-4 text-primary" aria-hidden="true" />
-            <CardTitle as="h2" className="text-base">
-              Kazanılan Rozetler
-            </CardTitle>
+      {/* Earned Badges — Compact card without cardception */}
+      <Card className="overflow-hidden">
+        <CardHeader className="border-b border-border-subtle pb-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Award className="h-[18px] w-[18px] text-brand" strokeWidth={1.75} aria-hidden="true" />
+              <CardTitle as="h2">Kazanılan Rozetler</CardTitle>
+            </div>
+            <Badge variant="outline" className="font-mono tabular-nums">
+              {recentBadges.length} Rozet
+            </Badge>
           </div>
           <CardDescription>
             Kesinleşmiş sınavlardaki başarılarınıza göre otomatik olarak verilen rozetler.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {isHomeLoading ? (
-            <div className="grid gap-3 sm:grid-cols-3" aria-busy="true">
-              <div className="h-16 animate-pulse rounded bg-muted" />
-              <div className="h-16 animate-pulse rounded bg-muted" />
-              <div className="h-16 animate-pulse rounded bg-muted" />
+            <div className="grid gap-3 p-5 sm:grid-cols-3" aria-busy="true">
+              <div className="h-14 animate-pulse rounded-lg bg-surface-subtle" />
+              <div className="h-14 animate-pulse rounded-lg bg-surface-subtle" />
+              <div className="h-14 animate-pulse rounded-lg bg-surface-subtle" />
             </div>
-          ) : !homeData?.recentBadges || homeData.recentBadges.length === 0 ? (
-            <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-              Henüz kazanılmış rozet bulunmuyor.
+          ) : recentBadges.length === 0 ? (
+            <div className="p-5">
+              <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-strong bg-surface-subtle/40 px-6 py-6 text-center">
+                <Award className="h-5 w-5 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
+                <p className="text-sm font-medium text-text-primary">
+                  Henüz kazanılmış rozet bulunmuyor.
+                </p>
+              </div>
             </div>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {homeData.recentBadges.map((badge) => (
+            <ul className="divide-y divide-border-subtle">
+              {recentBadges.map((badge) => (
                 <li
                   key={`${badge.code}-${badge.awardedAt}`}
-                  className="flex items-center justify-between rounded-lg border bg-card p-3.5"
+                  className="flex items-center justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-surface-subtle/50"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/15 text-amber-600">
-                      <Award className="h-4 w-4" aria-hidden="true" />
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-warning-border bg-warning-bg text-warning-text">
+                      <Award className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold">{badge.title || badge.code}</p>
-                      <p className="text-xs text-muted-foreground">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-text-primary">
+                        {badge.title || badge.code}
+                      </p>
+                      <p className="font-mono text-xs tabular-nums text-text-secondary">
                         Kazanım: {formatDate(badge.awardedAt)}
                       </p>
                     </div>
                   </div>
-                  <Badge variant="success">Kazanıldı</Badge>
+                  <Badge variant="success" className="shrink-0">
+                    Kazanıldı
+                  </Badge>
                 </li>
               ))}
             </ul>
@@ -323,43 +365,48 @@ export function StudentProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Exam History Table */}
-      <Card>
-        <CardHeader>
+      {/* Exam History Table — Full-bleed edge-to-edge table inside Card */}
+      <Card className="overflow-hidden">
+        <CardHeader className="pb-4">
           <div className="flex items-center gap-2">
-            <History className="h-4 w-4 text-primary" aria-hidden="true" />
-            <CardTitle as="h2" className="text-base">
-              Sınav Sonuç Geçmişi
-            </CardTitle>
+            <History className="h-[18px] w-[18px] text-brand" strokeWidth={1.75} aria-hidden="true" />
+            <CardTitle as="h2">Sınav Sonuç Geçmişi</CardTitle>
           </div>
           <CardDescription>
             Sonuç girdiğiniz sınavların net özeti ve sıralama/kesinleşme durumu.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="border-t border-border-subtle p-0">
           {isHistoryLoading ? (
-            <div className="space-y-2 py-4" aria-busy="true">
-              <div className="h-10 animate-pulse rounded bg-muted" />
-              <div className="h-10 animate-pulse rounded bg-muted" />
+            <div className="space-y-2 p-5" aria-busy="true">
+              <div className="h-10 animate-pulse rounded-lg bg-surface-subtle" />
+              <div className="h-10 animate-pulse rounded-lg bg-surface-subtle" />
             </div>
           ) : isHistoryError ? (
-            <div
-              role="alert"
-              className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive flex items-center justify-between"
-            >
-              <span>{historyErrorMessage}</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => void refetchHistory()}
+            <div className="p-5">
+              <div
+                role="alert"
+                className="flex flex-col gap-3 rounded-xl border border-danger-border bg-danger-bg p-4 text-sm text-danger-text sm:flex-row sm:items-center sm:justify-between"
               >
-                Tekrar Dene
-              </Button>
+                <span>{historyErrorMessage}</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void refetchHistory()}
+                >
+                  Tekrar Dene
+                </Button>
+              </div>
             </div>
           ) : !historyData?.examHistory || historyData.examHistory.length === 0 ? (
-            <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-              Henüz sonuç girilmiş sınav geçmişiniz bulunmuyor.
+            <div className="p-5">
+              <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border-strong bg-surface-subtle/40 px-6 py-8 text-center">
+                <History className="h-6 w-6 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
+                <p className="text-sm font-medium text-text-primary">
+                  Henüz sonuç girilmiş sınav geçmişiniz bulunmuyor.
+                </p>
+              </div>
             </div>
           ) : (
             <Table>
@@ -377,30 +424,39 @@ export function StudentProfilePage() {
                   const isRankedAndFinalized = item.classRank != null;
                   return (
                     <TableRow key={item.examId}>
-                      <TableCell className="font-medium">{item.examTitle}</TableCell>
-                      <TableCell>{formatDate(item.examDate)}</TableCell>
+                      <TableCell className="font-medium text-text-primary">
+                        {item.examTitle}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs tabular-nums text-text-secondary whitespace-nowrap">
+                        {formatDate(item.examDate)}
+                      </TableCell>
                       <TableCell>
                         {isRankedAndFinalized ? (
-                          <Badge variant="success">
+                          <Badge variant="success" className="font-mono tabular-nums">
                             Kesinleşti (Sınıf #{item.classRank})
                           </Badge>
                         ) : (
                           <Badge variant="secondary">Onay / Kesinleşme Bekliyor</Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-right font-mono font-semibold text-primary">
+                      <TableCell className="text-right font-mono font-semibold tabular-nums text-text-primary">
                         {item.totalScore.toFixed(2)}
                       </TableCell>
                       <TableCell className="text-right">
                         {isRankedAndFinalized ? (
                           <Link to={`/student/exams/${item.examId}/dashboard`}>
-                            <Button type="button" variant="outline" size="sm">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-8 text-xs hover:border-brand/40 hover:text-brand"
+                            >
                               Karneyi Aç
                             </Button>
                           </Link>
                         ) : (
                           <Link to="/student/exams">
-                            <Button type="button" variant="ghost" size="sm">
+                            <Button type="button" variant="ghost" size="sm" className="h-8 text-xs">
                               Sınavlara Git
                             </Button>
                           </Link>

@@ -21,18 +21,20 @@ export function Alert({
     <div
       role={variant === 'destructive' ? 'alert' : 'status'}
       className={cn(
-        'relative flex w-full items-start gap-3 rounded-lg border p-4 text-sm',
+        'relative flex w-full items-start gap-3 rounded-xl border p-4 text-sm',
         variant === 'destructive' &&
-          'border-destructive/50 bg-destructive/10 text-destructive',
-        variant === 'success' && 'border-emerald-500/40 bg-emerald-50 text-emerald-900',
-        variant === 'default' && 'bg-card text-card-foreground',
+          'border-danger-border bg-danger-bg text-danger-text',
+        variant === 'success' && 'border-success-border bg-success-bg text-success-text',
+        variant === 'default' && 'border-border-subtle bg-surface text-text-primary',
         className
       )}
       {...props}
     >
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <div className="space-y-1">
-        {title ? <p className="font-medium leading-none tracking-tight">{title}</p> : null}
+        {title ? (
+          <p className="font-semibold leading-snug tracking-[-0.01em]">{title}</p>
+        ) : null}
         <div className="text-sm leading-relaxed">{children}</div>
       </div>
     </div>

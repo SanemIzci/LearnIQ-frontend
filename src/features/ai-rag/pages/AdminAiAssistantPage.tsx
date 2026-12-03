@@ -2,19 +2,16 @@ import * as React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
-  Bot,
+  ArrowUpRight,
   ChevronDown,
   ChevronUp,
   Database,
-  Filter,
+  FileSearch,
   Loader2,
   Send,
-  Sparkles,
   Trash2,
-  User,
   X,
 } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Label } from '@/components/ui/input';
@@ -45,38 +42,50 @@ const SAMPLE_PROMPTS = [
 
 const MARKDOWN_COMPONENTS: React.ComponentProps<typeof ReactMarkdown>['components'] = {
   h1: ({ children }) => (
-    <h3 className="text-base font-bold text-foreground mt-3 mb-1.5 first:mt-0">{children}</h3>
+    <h3 className="text-base font-semibold text-text-primary mt-3 mb-1.5 first:mt-0">{children}</h3>
   ),
   h2: ({ children }) => (
-    <h4 className="text-sm font-bold text-foreground mt-3 mb-1.5 first:mt-0">{children}</h4>
+    <h4 className="text-sm font-semibold text-text-primary mt-3 mb-1.5 first:mt-0">{children}</h4>
   ),
   h3: ({ children }) => (
-    <h5 className="text-sm font-semibold text-foreground mt-2.5 mb-1 first:mt-0">{children}</h5>
+    <h5 className="text-sm font-semibold text-text-primary mt-2.5 mb-1 first:mt-0">{children}</h5>
   ),
-  p: ({ children }) => <p className="leading-relaxed my-1.5 first:mt-0 last:mb-0">{children}</p>,
-  ul: ({ children }) => <ul className="list-disc pl-5 my-1.5 space-y-1">{children}</ul>,
-  ol: ({ children }) => <ol className="list-decimal pl-5 my-1.5 space-y-1">{children}</ol>,
+  p: ({ children }) => (
+    <p className="text-sm text-text-primary leading-relaxed my-1.5 first:mt-0 last:mb-0">
+      {children}
+    </p>
+  ),
+  ul: ({ children }) => (
+    <ul className="list-disc pl-5 my-1.5 space-y-1 text-sm text-text-primary">{children}</ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="list-decimal pl-5 my-1.5 space-y-1 text-sm text-text-primary">{children}</ol>
+  ),
   li: ({ children }) => <li className="leading-relaxed">{children}</li>,
   table: ({ children }) => (
-    <div className="my-2.5 w-full overflow-x-auto rounded-lg border border-border bg-background shadow-xs">
+    <div className="my-2.5 w-full overflow-x-auto rounded-lg border border-border-subtle bg-surface">
       <table className="w-full border-collapse text-left text-xs">{children}</table>
     </div>
   ),
-  thead: ({ children }) => <thead className="bg-muted/70 text-foreground">{children}</thead>,
-  tbody: ({ children }) => <tbody className="divide-y divide-border/60">{children}</tbody>,
-  tr: ({ children }) => <tr className="even:bg-muted/25 hover:bg-muted/40 transition-colors">{children}</tr>,
+  thead: ({ children }) => (
+    <thead className="bg-surface-subtle text-text-secondary">{children}</thead>
+  ),
+  tbody: ({ children }) => <tbody className="divide-y divide-border-subtle">{children}</tbody>,
+  tr: ({ children }) => (
+    <tr className="transition-colors hover:bg-surface-subtle/50">{children}</tr>
+  ),
   th: ({ children }) => (
-    <th className="border-b border-border px-3 py-2 font-semibold whitespace-nowrap text-foreground">
+    <th className="border-b border-border-subtle px-3 py-2 text-[11px] font-medium uppercase tracking-[0.04em] text-text-secondary whitespace-nowrap">
       {children}
     </th>
   ),
   td: ({ children }) => (
-    <td className="px-3 py-2 align-top tabular-nums text-foreground/90 whitespace-nowrap">
+    <td className="px-3 py-2 align-top text-xs text-text-primary tabular-nums whitespace-nowrap">
       {children}
     </td>
   ),
   blockquote: ({ children }) => (
-    <blockquote className="border-l-2 border-primary/50 pl-3 my-2 text-muted-foreground italic">
+    <blockquote className="border-l-2 border-brand/40 pl-3 my-2 text-sm text-text-secondary">
       {children}
     </blockquote>
   ),
@@ -199,26 +208,26 @@ export function AdminAiAssistantPage() {
   );
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mx-auto max-w-6xl space-y-5 pb-6">
+      {/* Kutusuz Sayfa Başlığı */}
+      <div className="flex flex-col gap-4 border-b border-border-subtle pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-6 w-6 text-primary" aria-hidden="true" />
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Admin RAG AI Asistanı
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand">
+            AKADEMİK VERİ ASİSTANI
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-text-primary">
+              AI Asistanı
             </h1>
-            <Badge variant="outline" className="ml-1 text-xs font-mono">
-              Kurum Bilgi Bankası
-            </Badge>
+            <Badge variant="default">Kurum Bilgi Bankası</Badge>
           </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Kurum sınav sonuçları, konu zayıflıkları ve öğretmen gözlemleri üzerinde semantik
-            RAG araması yapın.
+          <p className="mt-1.5 max-w-2xl text-sm text-text-secondary">
+            Kurum sınav sonuçları, konu eksikleri ve öğretmen gözlemleri hakkında doğal dilde
+            sorular sorun.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
@@ -227,12 +236,12 @@ export function AdminAiAssistantPage() {
             className="gap-1.5"
             aria-expanded={showBackfillCard}
           >
-            <Database className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span>Vektör Senkronizasyonu (Backfill)</span>
+            <Database className="h-4 w-4 text-brand" strokeWidth={1.75} aria-hidden="true" />
+            <span>Veri Senkronizasyonu</span>
             {showBackfillCard ? (
-              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             )}
           </Button>
 
@@ -242,53 +251,24 @@ export function AdminAiAssistantPage() {
               variant="outline"
               size="sm"
               onClick={handleClearChat}
-              className="gap-1.5 text-muted-foreground hover:text-destructive"
+              className="gap-1.5 text-text-secondary hover:border-danger-border hover:text-danger-text"
               aria-label="Sohbet geçmişini temizle"
             >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Temizle</span>
             </Button>
           ) : null}
         </div>
       </div>
 
-      {/* Collapsible Backfill Tool */}
-      {showBackfillCard ? (
-        <div className="transition-all animate-in fade-in slide-in-from-top-2">
-          <RagBackfillCard />
-        </div>
-      ) : null}
+      {/* Açılır Veri Güncelleme Paneli */}
+      {showBackfillCard ? <RagBackfillCard /> : null}
 
-      {/* Context Filters Card */}
-      <Card className="shadow-sm">
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Filter className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              <CardTitle as="h2" className="text-sm font-semibold">
-                Soru Bağlam Filtreleri (Opsiyonel)
-              </CardTitle>
-            </div>
-            {hasActiveFilters ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleClearFilters}
-                className="h-7 text-xs gap-1 text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-3 w-3" aria-hidden="true" />
-                Filtreleri Temizle
-              </Button>
-            ) : null}
-          </div>
-          <CardDescription className="text-xs">
-            Sorunuzu belirli bir sınıf, ders veya sınav bağlamında sınırlandırarak daha odaklı
-            semantik yanıtlar alabilirsiniz.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {/* Tek Parça Kurumsal Veri Çalışma Alanı */}
+      <div className="flex min-h-[540px] max-h-[calc(100vh-210px)] flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface">
+        {/* Üst Katman: Kompakt Bağlam Filtre Şeridi */}
+        <div className="flex flex-col gap-3 border-b border-border-subtle bg-surface-subtle/40 px-4 py-3 sm:flex-row sm:items-end">
+          <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1">
               <Label htmlFor="ai-classroom-filter" className="text-xs">
                 Hedef Sınıf
@@ -298,7 +278,7 @@ export function AdminAiAssistantPage() {
                 value={selectedClassroomId}
                 onChange={(e) => setSelectedClassroomId(e.target.value)}
                 disabled={chatMutation.isPending}
-                className="text-xs"
+                className="h-8 text-xs"
               >
                 <option value="">Tüm Kurum Sınıfları</option>
                 {(classroomsQuery.data || []).map((c) => (
@@ -318,7 +298,7 @@ export function AdminAiAssistantPage() {
                 value={selectedSubjectId}
                 onChange={(e) => setSelectedSubjectId(e.target.value)}
                 disabled={chatMutation.isPending}
-                className="text-xs"
+                className="h-8 text-xs"
               >
                 <option value="">Tüm Dersler</option>
                 {(subjectsQuery.data || []).map((s) => (
@@ -338,7 +318,7 @@ export function AdminAiAssistantPage() {
                 value={selectedExamId}
                 onChange={(e) => setSelectedExamId(e.target.value)}
                 disabled={chatMutation.isPending}
-                className="text-xs"
+                className="h-8 text-xs"
               >
                 <option value="">Tüm Sınavlar</option>
                 {(examsQuery.data || []).map((ex) => (
@@ -349,81 +329,101 @@ export function AdminAiAssistantPage() {
               </Select>
             </div>
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Chat Container */}
-      <Card className="shadow-sm border flex flex-col min-h-[520px]">
-        {/* Messages Stream */}
+          {hasActiveFilters ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleClearFilters}
+              className="h-8 shrink-0 gap-1 text-xs text-text-secondary hover:text-text-primary"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              Filtreleri Temizle
+            </Button>
+          ) : null}
+        </div>
+
+        {/* Orta Katman: Belge / Analiz Akışı */}
         <div
           role="log"
           aria-live="polite"
           aria-label="AI Sohbet Akışı"
-          className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 max-h-[580px]"
+          className="flex-1 overflow-y-auto"
         >
-          {messages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full py-12 text-center">
-              <div className="rounded-full bg-primary/10 p-4 mb-4">
-                <Bot className="h-10 w-10 text-primary" aria-hidden="true" />
+          <div className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-6">
+            {messages.length === 0 ? (
+              <div className="space-y-5 py-4">
+                <div className="space-y-2">
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-surface-subtle text-brand">
+                    <FileSearch className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                  <h2 className="text-base font-semibold tracking-[-0.01em] text-text-primary">
+                    LearnIQ Bilgi Bankasına Sorun
+                  </h2>
+                  <p className="text-xs text-text-secondary">
+                    Sınav sonuçları, sınıf netleri, konu eksikleri ve öğretmen gözlemleri hakkında
+                    hızlı analiz alın.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-secondary">
+                    Örnek Sorular
+                  </p>
+                  {SAMPLE_PROMPTS.map((prompt, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleSendMessage(prompt)}
+                      className="group flex w-full items-center justify-between gap-3 rounded-lg border border-border-subtle bg-surface px-3.5 py-2.5 text-left text-xs text-text-primary transition-colors hover:border-border-strong hover:bg-surface-subtle"
+                    >
+                      <span>{prompt}</span>
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 shrink-0 text-text-muted transition-colors group-hover:text-brand"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ))}
+                </div>
               </div>
-              <h2 className="text-base font-semibold text-foreground">
-                LearnIQ Bilgi Bankasına Sorun
-              </h2>
-              <p className="text-sm text-muted-foreground max-w-md mt-1 mb-6">
-                Kurumunuzun sınav geçmişi, sınıf netleri, konu başarı tablosu ve öğretmen
-                gözlemleri hakkında soru sorabilirsiniz.
-              </p>
+            ) : (
+              <div className="space-y-4">
+                {messages.map((msg) => {
+                  const isUser = msg.role === 'user';
 
-              <div className="w-full max-w-lg space-y-2 text-left">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Örnek Sorular:
-                </p>
-                {SAMPLE_PROMPTS.map((prompt, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => handleSendMessage(prompt)}
-                    className="w-full text-left rounded-lg border bg-card p-3 text-xs text-foreground hover:bg-muted/50 hover:border-primary/50 transition-colors shadow-sm flex items-start gap-2"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{prompt}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            messages.map((msg) => {
-              const isUser = msg.role === 'user';
+                  if (isUser) {
+                    return (
+                      <article
+                        key={msg.id}
+                        className="space-y-1.5 rounded-r-lg border-l-2 border-brand bg-surface-subtle px-4 py-3"
+                      >
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="text-xs font-semibold text-text-primary">Yönetici</span>
+                          <span className="font-mono text-[11px] tabular-nums text-text-muted">
+                            {msg.timestamp}
+                          </span>
+                        </div>
+                        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-text-primary">
+                          {msg.content}
+                        </p>
+                      </article>
+                    );
+                  }
 
-              return (
-                <div
-                  key={msg.id}
-                  className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
-                >
-                  {!isUser && (
-                    <div className="h-8 w-8 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                      <Bot className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                  )}
-
-                  <div
-                    className={`rounded-2xl px-4 py-3 space-y-2 text-sm ${
-                      isUser
-                        ? 'max-w-[85%] sm:max-w-[75%] bg-primary text-primary-foreground rounded-br-none'
-                        : 'max-w-[92%] sm:max-w-[86%] bg-muted/40 border border-border/70 rounded-bl-none text-foreground'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-4 text-[10px] opacity-75 pb-1 border-b border-current/10">
-                      <span className="font-semibold">
-                        {isUser ? 'Yönetici' : 'LearnIQ Asistanı'}
-                      </span>
-                      <span>{msg.timestamp}</span>
-                    </div>
-
-                    {isUser ? (
-                      <p className="whitespace-pre-wrap break-words">{msg.content}</p>
-                    ) : (
-                      <div className="max-w-none text-sm break-words leading-relaxed space-y-2">
+                  return (
+                    <article
+                      key={msg.id}
+                      className="space-y-2 border-b border-border-subtle py-4 last:border-b-0"
+                    >
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-xs font-semibold text-brand">LearnIQ Asistanı</span>
+                        <span className="font-mono text-[11px] tabular-nums text-text-muted">
+                          {msg.timestamp}
+                        </span>
+                      </div>
+                      <div className="max-w-none break-words text-sm leading-relaxed space-y-2">
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm]}
                           components={MARKDOWN_COMPONENTS}
@@ -431,97 +431,100 @@ export function AdminAiAssistantPage() {
                           {msg.content}
                         </ReactMarkdown>
                       </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Yüklenme Durumu */}
+            {chatMutation.isPending ? (
+              <div className="flex items-center gap-2.5 py-3 text-xs text-text-secondary">
+                <Loader2
+                  className="h-4 w-4 animate-spin text-brand"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>Kurum verileri taranıyor ve yanıt hazırlanıyor...</span>
+              </div>
+            ) : null}
+
+            <div ref={messagesEndRef} />
+          </div>
+        </div>
+
+        {/* Alt Katman: Sabit Sorgu Kutusu */}
+        <div className="border-t border-border-subtle bg-surface px-4 py-3">
+          <div className="mx-auto w-full max-w-3xl space-y-2.5">
+            {errorMessage ? (
+              <div role="alert" aria-live="polite">
+                <Alert variant="destructive" title="İşlem Hatası">
+                  {errorMessage}
+                </Alert>
+              </div>
+            ) : null}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSendMessage();
+              }}
+              method="post"
+              noValidate
+              className="space-y-2"
+            >
+              <div className="relative">
+                <label htmlFor="ai-chat-input" className="sr-only">
+                  Yapay zekaya soru sorun
+                </label>
+                <textarea
+                  id="ai-chat-input"
+                  rows={2}
+                  value={inputMessage}
+                  onChange={(e) => setInputMessage(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  disabled={chatMutation.isPending}
+                  placeholder="Kurum sınavları, sınıf başarıları veya öğrenci gözlemleri hakkında sorunuzu yazın... (Enter ile gönderin, Shift+Enter yeni satır)"
+                  maxLength={4000}
+                  aria-label="Yapay zekaya soru sorun"
+                  className="w-full resize-none rounded-lg border border-border-subtle bg-surface px-3.5 py-2.5 pr-28 text-sm text-text-primary transition-colors placeholder:text-text-muted hover:border-border-strong focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-60"
+                />
+                <div className="absolute right-2.5 bottom-2.5 flex items-center gap-1.5">
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={!inputMessage.trim() || chatMutation.isPending}
+                    className="h-8 px-3 gap-1.5"
+                    aria-label="Soruyu Gönder"
+                  >
+                    {chatMutation.isPending ? (
+                      <Loader2
+                        className="h-3.5 w-3.5 animate-spin"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Send className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     )}
-                  </div>
-
-                  {isUser && (
-                    <div className="h-8 w-8 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center shrink-0 mt-0.5">
-                      <User className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                  )}
+                    <span className="hidden sm:inline">Gönder</span>
+                  </Button>
                 </div>
-              );
-            })
-          )}
-
-          {/* Assistant Loading State */}
-          {chatMutation.isPending && (
-            <div className="flex gap-3 justify-start items-center text-muted-foreground text-xs py-2">
-              <div className="h-8 w-8 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               </div>
-              <div className="rounded-2xl bg-muted/40 border px-4 py-3 flex items-center gap-2">
-                <span className="inline-block h-2 w-2 rounded-full bg-primary animate-pulse" />
-                <span>RAG dokümanları taranıyor ve yanıt üretiliyor...</span>
-              </div>
-            </div>
-          )}
 
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Input Bar */}
-        <div className="p-4 border-t bg-card rounded-b-xl space-y-3">
-          {errorMessage ? (
-            <div role="alert" aria-live="polite">
-              <Alert variant="destructive" title="İşlem Hatası">
-                {errorMessage}
-              </Alert>
-            </div>
-          ) : null}
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSendMessage();
-            }}
-            method="post"
-            noValidate
-            className="space-y-2"
-          >
-            <div className="relative">
-              <label htmlFor="ai-chat-input" className="sr-only">
-                Yapay zekaya soru sorun
-              </label>
-              <textarea
-                id="ai-chat-input"
-                rows={2}
-                value={inputMessage}
-                onChange={(e) => setInputMessage(e.target.value)}
-                onKeyDown={handleKeyDown}
-                disabled={chatMutation.isPending}
-                placeholder="Kurum sınavları, sınıf başarıları veya öğrenci gözlemleri hakkında sorunuzu yazın... (Enter ile gönderin, Shift+Enter yeni satır)"
-                maxLength={4000}
-                aria-label="Yapay zekaya soru sorun"
-                className="w-full resize-none rounded-lg border border-input bg-background px-3 py-2.5 pr-20 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              />
-              <div className="absolute right-2 bottom-2.5 flex items-center gap-1.5">
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={!inputMessage.trim() || chatMutation.isPending}
-                  className="h-8 px-3 gap-1.5"
-                  aria-label="Soruyu Gönder"
+              <div className="flex items-center justify-between px-0.5 text-[11px] text-text-secondary">
+                <span>Enter tuşu ile gönderin, yeni satır için Shift+Enter kullanın.</span>
+                <span
+                  className={`font-mono tabular-nums ${
+                    inputMessage.length > 3900 ? 'font-semibold text-danger-text' : ''
+                  }`}
                 >
-                  {chatMutation.isPending ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  <span className="hidden sm:inline">Gönder</span>
-                </Button>
+                  {inputMessage.length} / 4000
+                </span>
               </div>
-            </div>
-
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1">
-              <span>Enter tuşu ile gönderin, yeni satır için Shift+Enter kullanın.</span>
-              <span className={inputMessage.length > 3900 ? 'text-destructive font-bold' : ''}>
-                {inputMessage.length} / 4000
-              </span>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }

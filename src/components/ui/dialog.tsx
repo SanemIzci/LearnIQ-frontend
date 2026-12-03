@@ -92,17 +92,20 @@ export function Dialog({
       aria-describedby={description ? descriptionId : undefined}
       {...({ closedby: 'any' } as Record<string, string>)}
       className={cn(
-        'w-full max-w-lg rounded-lg border bg-card p-6 text-card-foreground shadow-xl',
+        'w-full max-w-lg rounded-xl border border-border-subtle bg-surface p-0 text-text-primary shadow-floating',
         className
       )}
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="space-y-1">
-          <h2 id={titleId} className="text-lg font-semibold leading-none tracking-tight">
+      <div className="flex items-start justify-between gap-4 border-b border-border-subtle px-6 pt-6 pb-4">
+        <div>
+          <h2
+            id={titleId}
+            className="text-lg font-semibold leading-snug tracking-[-0.015em] text-text-primary"
+          >
             {title}
           </h2>
           {description ? (
-            <p id={descriptionId} className="text-sm text-muted-foreground">
+            <p id={descriptionId} className="mt-1 text-xs leading-relaxed text-text-secondary">
               {description}
             </p>
           ) : null}
@@ -117,12 +120,12 @@ export function Dialog({
             }
           }}
           aria-label="Pencereyi kapat"
-          className="rounded-sm opacity-70 transition-opacity hover:opacity-100"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary"
         >
-          <X className="h-4 w-4" aria-hidden="true" />
+          <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
-      <div className="mt-4">{children}</div>
+      <div className="px-6 py-5">{children}</div>
     </dialog>
   );
 }

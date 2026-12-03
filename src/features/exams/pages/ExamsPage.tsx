@@ -33,15 +33,15 @@ import type { ExamResponse } from '@/types/api';
 function getStatusBadge(status: string) {
   if (status === 'FINALIZED') {
     return (
-      <Badge variant="outline" className="border-muted-foreground/40 text-muted-foreground gap-1">
-        <Lock className="h-3 w-3" aria-hidden="true" />
+      <Badge variant="success" className="gap-1">
+        <Lock className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
         Kesinleştirildi
       </Badge>
     );
   }
   return (
-    <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 gap-1">
-      <Unlock className="h-3 w-3" aria-hidden="true" />
+    <Badge variant="warning" className="gap-1">
+      <Unlock className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
       Açık
     </Badge>
   );
@@ -50,12 +50,24 @@ function getStatusBadge(status: string) {
 function getExamTypeBadge(type: string) {
   const normalized = type?.toUpperCase() || '';
   if (normalized.includes('TYT') || normalized.includes('AYT') || normalized.includes('YKS')) {
-    return <Badge variant="default" className="font-mono text-xs">{type}</Badge>;
+    return (
+      <Badge variant="default" className="font-mono tabular-nums">
+        {type}
+      </Badge>
+    );
   }
   if (normalized.includes('LGS')) {
-    return <Badge variant="secondary" className="bg-blue-500/10 text-blue-700 dark:text-blue-400 font-mono text-xs">{type}</Badge>;
+    return (
+      <Badge variant="secondary" className="font-mono tabular-nums">
+        {type}
+      </Badge>
+    );
   }
-  return <Badge variant="outline" className="font-mono text-xs">{type}</Badge>;
+  return (
+    <Badge variant="outline" className="font-mono tabular-nums">
+      {type}
+    </Badge>
+  );
 }
 
 export function ExamsPage() {
@@ -118,80 +130,32 @@ export function ExamsPage() {
   }, [data?.content, debouncedSearch, typeFilter, statusFilter]);
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Page Header — directly on bg-canvas, separated by subtle bottom hairline */}
+      <header className="flex flex-col gap-4 border-b border-border-subtle pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-text-primary">
               Sınav Yaşam Döngüsü ve Yönetimi
             </h1>
             {data ? (
-              <Badge variant="secondary" className="font-mono">
+              <Badge variant="secondary" className="font-mono tabular-nums">
                 {Boolean(debouncedSearch || typeFilter || statusFilter)
                   ? `${filteredExams.length} / ${data.totalElements} Sınav`
                   : `${data.totalElements} Sınav`}
               </Badge>
             ) : null}
           </div>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="max-w-2xl text-sm text-text-secondary">
             Kurum genelindeki deneme sınavları, ders ve sınıf atamaları, sonuç inceleme ve kesinleştirme.
           </p>
         </div>
 
-        <Button onClick={() => setCreateDialogOpen(true)} className="gap-2 shrink-0">
-          <Plus className="h-4 w-4" aria-hidden="true" />
+        <Button onClick={() => setCreateDialogOpen(true)} size="sm" className="gap-1.5 shrink-0">
+          <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           Yeni Sınav Oluştur
         </Button>
-      </div>
-
-      {/* Filter Toolbar */}
-      <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
-          <Input
-            placeholder="Sınav adına göre ara..."
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="pl-9"
-            aria-label="Sınav Ara"
-          />
-        </div>
-
-        <div className="w-full sm:w-44">
-          <Select
-            value={typeFilter}
-            onChange={(e) => {
-              setTypeFilter(e.target.value);
-              setPage(0);
-            }}
-            aria-label="Sınav Türü Filtresi"
-          >
-            <option value="">Tüm Sınav Türleri</option>
-            <option value="TYT">TYT</option>
-            <option value="AYT">AYT</option>
-            <option value="YKS">YKS</option>
-            <option value="LGS">LGS</option>
-            <option value="DENEME">DENEME</option>
-            <option value="KTT">KTT</option>
-          </Select>
-        </div>
-
-        <div className="w-full sm:w-40">
-          <Select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(0);
-            }}
-            aria-label="Sınav Durumu Filtresi"
-          >
-            <option value="">Tüm Durumlar</option>
-            <option value="OPEN">Açık</option>
-            <option value="FINALIZED">Kesinleştirildi</option>
-          </Select>
-        </div>
-      </div>
+      </header>
 
       {/* Error state */}
       {error ? (
@@ -200,92 +164,146 @@ export function ExamsPage() {
         </Alert>
       ) : null}
 
-      {/* Exams Table */}
-      <div className="rounded-lg border bg-card shadow-sm">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Sınav Adı</TableHead>
-              <TableHead>Tür</TableHead>
-              <TableHead>Tarih</TableHead>
-              <TableHead>Durum</TableHead>
-              <TableHead>Dersler</TableHead>
-              <TableHead>Sınıflar</TableHead>
-              <TableHead className="text-right">Aksiyonlar</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
+      {/* Unified Surface: Filter Toolbar + Table + Pagination */}
+      <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
+        {/* Top Layer: Filter Toolbar */}
+        <div className="flex flex-col gap-3 border-b border-border-subtle p-4 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:w-72">
+            <Search
+              className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-text-muted"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <Input
+              placeholder="Sınav adına göre ara..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="pl-9"
+              aria-label="Sınav Ara"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 sm:ml-auto sm:flex-row sm:items-center">
+            <div className="w-full sm:w-44">
+              <Select
+                value={typeFilter}
+                onChange={(e) => {
+                  setTypeFilter(e.target.value);
+                  setPage(0);
+                }}
+                aria-label="Sınav Türü Filtresi"
+              >
+                <option value="">Tüm Sınav Türleri</option>
+                <option value="TYT">TYT</option>
+                <option value="AYT">AYT</option>
+                <option value="YKS">YKS</option>
+                <option value="LGS">LGS</option>
+                <option value="DENEME">DENEME</option>
+                <option value="KTT">KTT</option>
+              </Select>
+            </div>
+
+            <div className="w-full sm:w-40">
+              <Select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPage(0);
+                }}
+                aria-label="Sınav Durumu Filtresi"
+              >
+                <option value="">Tüm Durumlar</option>
+                <option value="OPEN">Açık</option>
+                <option value="FINALIZED">Kesinleştirildi</option>
+              </Select>
+            </div>
+          </div>
+        </div>
+
+        {/* Middle Layer: Table / Loading / Empty State */}
+        {isLoading ? (
+          <div className="flex h-40 items-center justify-center gap-2 text-sm text-text-secondary">
+            <Loader2 className="h-5 w-5 animate-spin text-brand" strokeWidth={1.75} aria-hidden="true" />
+            <span>Sınavlar yükleniyor...</span>
+          </div>
+        ) : !error && filteredExams.length === 0 ? (
+          <div className="p-6">
+            <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border-strong bg-surface-subtle/40 px-6 py-10 text-center">
+              <ClipboardList className="h-6 w-6 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
+              <p className="text-sm font-medium text-text-primary">Kayıtlı sınav bulunamadı.</p>
+              <p className="max-w-md text-xs leading-relaxed text-text-secondary">
+                Arama veya filtre kriterlerinizi değiştirin ya da kurumunuz için yeni bir sınav oluşturun.
+              </p>
+            </div>
+          </div>
+        ) : !error ? (
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={7} className="h-32 text-center">
-                  <div className="flex items-center justify-center gap-2 text-muted-foreground">
-                    <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                    <span>Sınavlar yükleniyor...</span>
-                  </div>
-                </TableCell>
+                <TableHead>Sınav Adı</TableHead>
+                <TableHead>Tür</TableHead>
+                <TableHead>Tarih</TableHead>
+                <TableHead>Durum</TableHead>
+                <TableHead>Dersler</TableHead>
+                <TableHead>Sınıflar</TableHead>
+                <TableHead className="text-right">Aksiyonlar</TableHead>
               </TableRow>
-            ) : error ? null : filteredExams.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
-                  <ClipboardList className="mx-auto mb-2 h-8 w-8 opacity-40" aria-hidden="true" />
-                  Kayıtlı sınav bulunamadı.
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredExams.map((exam) => {
+            </TableHeader>
+            <TableBody>
+              {filteredExams.map((exam) => {
                 const isFinalized = exam.status === 'FINALIZED';
 
                 return (
                   <TableRow key={exam.id}>
-                    <TableCell className="font-medium text-foreground">
-                      <div className="flex flex-col">
+                    <TableCell className="font-medium text-text-primary">
+                      <div className="flex flex-col gap-0.5">
                         <span>{exam.title}</span>
                         {isFinalized && exam.finalizedAt ? (
-                          <span className="text-[11px] text-muted-foreground">
+                          <span className="font-mono text-[11px] tabular-nums text-text-secondary">
                             Kesinleştirildi: {new Date(exam.finalizedAt).toLocaleDateString('tr-TR')}
                           </span>
                         ) : null}
                       </div>
                     </TableCell>
                     <TableCell>{getExamTypeBadge(exam.examType)}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                    <TableCell className="font-mono text-xs tabular-nums text-text-secondary whitespace-nowrap">
+                      <div className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
                         <span>{formatLocalDate(exam.examDate)}</span>
                       </div>
                     </TableCell>
                     <TableCell>{getStatusBadge(exam.status)}</TableCell>
                     <TableCell>
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
                         onClick={() => setManagingSubjectsExam(exam)}
-                        className="h-7 text-xs gap-1 font-normal"
+                        className="h-8 gap-1.5 px-2.5 font-mono text-xs font-medium tabular-nums text-text-secondary hover:bg-surface-subtle hover:text-brand"
                         aria-label={`${exam.title} derslerini yönet`}
                       >
-                        <BookOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                        <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                         <span>{exam.subjects?.length || 0} Ders</span>
                       </Button>
                     </TableCell>
                     <TableCell>
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
                         onClick={() => setManagingClassroomsExam(exam)}
-                        className="h-7 text-xs gap-1 font-normal"
+                        className="h-8 gap-1.5 px-2.5 font-mono text-xs font-medium tabular-nums text-text-secondary hover:bg-surface-subtle hover:text-brand"
                         aria-label={`${exam.title} sınıflarını yönet`}
                       >
-                        <GraduationCap className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                        <GraduationCap className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                         <span>{exam.classroomIds?.length || 0} Sınıf</span>
                       </Button>
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
                         <Button
-                          variant="default"
+                          variant="outline"
                           size="sm"
                           onClick={() => navigate(`/staff/exams/${exam.id}`)}
-                          className="h-7 text-xs"
+                          className="h-8 px-2.5 text-xs hover:border-brand/40 hover:text-brand"
                         >
                           İncele / Sonuçlar
                         </Button>
@@ -294,35 +312,36 @@ export function ExamsPage() {
                           size="sm"
                           onClick={() => setEditingExam(exam)}
                           disabled={isFinalized}
-                          className="h-7 w-7 p-0"
+                          className="h-8 w-8 p-0"
                           aria-label={`${exam.title} sınavını düzenle`}
                         >
-                          <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Edit2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => setDeletingExam(exam)}
                           disabled={isFinalized}
-                          className="h-7 w-7 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
+                          className="h-8 w-8 p-0 text-danger-text hover:bg-danger-bg hover:text-danger-text"
                           aria-label={`${exam.title} sınavını sil`}
                         >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                         </Button>
                       </div>
                     </TableCell>
                   </TableRow>
                 );
-              })
-            )}
-          </TableBody>
-        </Table>
+              })}
+            </TableBody>
+          </Table>
+        ) : null}
 
-        {/* Pagination Bar */}
+        {/* Bottom Layer: Pagination Bar */}
         {data && data.totalElements > 0 ? (
-          <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
-            <div>
-              Toplam <strong>{data.totalElements}</strong> sınav • Sayfa <strong>{page + 1}</strong> / {totalPages}
+          <div className="flex flex-col gap-3 border-t border-border-subtle bg-surface-subtle/40 px-4 py-3 text-xs text-text-secondary sm:flex-row sm:items-center sm:justify-between">
+            <div className="font-mono tabular-nums">
+              Toplam <strong className="text-text-primary">{data.totalElements}</strong> sınav • Sayfa{' '}
+              <strong className="text-text-primary">{page + 1}</strong> / {totalPages}
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -332,7 +351,7 @@ export function ExamsPage() {
                 disabled={page === 0 || isLoading}
                 className="h-8 gap-1"
               >
-                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Önceki
               </Button>
               <Button
@@ -343,7 +362,7 @@ export function ExamsPage() {
                 className="h-8 gap-1"
               >
                 Sonraki
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               </Button>
             </div>
           </div>

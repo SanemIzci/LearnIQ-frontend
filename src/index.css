@@ -4,23 +4,51 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    /* LearnIQ Semantik Tokenları ("Akademik Petrol") */
+    --color-canvas: 48.0 23.8% 95.9%;         /* #F7F6F2 */
+    --color-surface: 0.0 0.0% 100.0%;         /* #FFFFFF */
+    --color-surface-subtle: 42.9 20.0% 93.1%; /* #F1EFEA */
+    --color-border-subtle: 46.7 14.8% 88.0%;  /* #E5E3DC */
+    --color-border-strong: 46.2 13.1% 80.6%;  /* #D4D1C7 */
+
+    --color-text-primary: 200.0 5.9% 10.0%;   /* #181A1B */
+    --color-text-secondary: 210.0 5.2% 38.0%; /* #5C6166 */
+    --color-text-muted: 210.0 4.5% 56.1%;     /* #8A8F94 */
+
+    --color-brand-primary: 184.2 70.6% 20.0%; /* #0F5257 */
+    --color-brand-hover: 184.3 71.8% 15.3%;   /* #0B3F43 */
+    --color-brand-soft: 180.0 28.2% 92.4%;    /* #E6F1F1 */
+
+    --color-success-bg: 144.7 81.0% 95.9%;    /* #ECFDF3 */
+    --color-success-text: 142.8 64.2% 24.1%;  /* #166534 */
+    --color-success-border: 141.0 78.9% 85.1%;/* #BBF7D0 */
+
+    --color-warning-bg: 47.0 92.0% 95.1%;     /* #FEF9E7 */
+    --color-warning-text: 22.7 82.5% 31.4%;   /* #92400E */
+    --color-warning-border: 48.0 96.6% 76.7%; /* #FDE68A */
+
+    --color-danger-bg: 0.0 85.7% 97.3%;       /* #FEF2F2 */
+    --color-danger-text: 0.0 70.0% 35.3%;     /* #991B1B */
+    --color-danger-border: 0.0 96.3% 89.4%;   /* #FECACA */
+
+    /* Mevcut Tailwind/UI Primitive Eşleşmeleri (Geriye Dönük Uyumluluk) */
+    --background: var(--color-canvas);
+    --foreground: var(--color-text-primary);
+    --card: var(--color-surface);
+    --card-foreground: var(--color-text-primary);
+    --primary: var(--color-brand-primary);
+    --primary-foreground: 0.0 0.0% 100.0%;
+    --secondary: var(--color-surface-subtle);
+    --secondary-foreground: var(--color-text-primary);
+    --muted: var(--color-surface-subtle);
+    --muted-foreground: var(--color-text-secondary);
+    --accent: var(--color-surface-subtle);
+    --accent-foreground: var(--color-text-primary);
+    --destructive: var(--color-danger-text);
+    --destructive-foreground: 0.0 0.0% 100.0%;
+    --border: var(--color-border-subtle);
+    --input: var(--color-border-subtle);
+    --ring: var(--color-brand-primary);
     --radius: 0.5rem;
     color-scheme: light;
   }
@@ -51,10 +79,14 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-canvas text-text-primary font-sans;
     line-height: 1.5;
     text-align: start;
   }
+}
+
+.print-only {
+  display: none;
 }
 
 /* Visually hidden utility that reveals focusable skip-links on focus/active */
@@ -80,8 +112,8 @@
 
 /* Native dialog backdrop styling */
 dialog::backdrop {
-  background-color: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(2px);
+  background-color: rgba(24, 26, 27, 0.42);
+  backdrop-filter: blur(1px);
 }
 
 /* Visible keyboard focus indicator */
@@ -104,9 +136,16 @@ dialog::backdrop {
 
 /* Print / Save as PDF stylesheet for AI Reports & Student Scorecards */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
   body {
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #181a1b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .no-print {
@@ -124,6 +163,11 @@ dialog::backdrop {
     padding: 0 !important;
     box-shadow: none !important;
     border: none !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 

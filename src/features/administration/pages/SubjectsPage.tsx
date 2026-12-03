@@ -12,7 +12,6 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
@@ -97,30 +96,30 @@ export function SubjectsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-primary mb-1">
-            <BookOpen className="h-5 w-5" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-wider">
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Header — directly on bg-canvas, separated by subtle bottom hairline */}
+      <header className="flex flex-col gap-4 border-b border-border-subtle pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-brand">
+            <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span className="text-xs font-semibold uppercase tracking-[0.04em]">
               Müfredat ve Akademik Yapı
             </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-text-primary">
             Ders ve Konu Yönetimi
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="max-w-2xl text-sm text-text-secondary">
             Sınavlarda değerlendirilecek dersleri ve alt kazanım/konu başlıklarını tanımlayın.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
             to="/staff/exam-rules"
             className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-1.5')}
           >
-            <Calculator className="h-4 w-4 text-primary" aria-hidden="true" />
+            <Calculator className="h-4 w-4 text-brand" strokeWidth={1.75} aria-hidden="true" />
             <span>Net Kuralları Merkezi</span>
           </Link>
 
@@ -133,7 +132,11 @@ export function SubjectsPage() {
             className="gap-1.5"
             aria-label="Ders listesini yenile"
           >
-            <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <RefreshCw
+              className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
             <span className="hidden sm:inline">Yenile</span>
           </Button>
 
@@ -143,151 +146,161 @@ export function SubjectsPage() {
             onClick={() => setIsCreateOpen(true)}
             className="gap-1.5"
           >
-            <BookPlus className="h-4 w-4" aria-hidden="true" />
+            <BookPlus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             <span>Yeni Ders Ekle</span>
           </Button>
         </div>
-      </div>
+      </header>
 
-      {/* Search Bar */}
-      <Card className="shadow-sm">
-        <CardContent className="p-4">
-          <div className="relative max-w-md">
+      {/* Unified Surface: Search Toolbar + Table + Footer Summary Band */}
+      <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
+        {/* Top Layer: Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-4 py-3">
+          <div className="relative w-full sm:w-72">
             <Label htmlFor="subject-search-input" className="sr-only">
               Ders Ara
             </Label>
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            <Search
+              className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-text-muted"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
             <Input
               id="subject-search-input"
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Ders adına göre filtreleyin..."
-              className="pl-9 pr-8 text-xs"
+              className="pl-9 pr-8"
             />
             {searchTerm ? (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground"
+                className="absolute right-2.5 top-2.5 text-text-muted transition-colors hover:text-text-primary"
                 aria-label="Aramayı temizle"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             ) : null}
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Subjects Table */}
-      <Card className="shadow-sm">
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle as="h2" className="text-base font-semibold">
-                Tanımlı Dersler ({filteredSubjects.length})
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Kurumunuzda aktif olarak kullanılan tüm akademik dersler.
-              </CardDescription>
+          <span className="font-mono text-xs font-medium tabular-nums text-text-secondary">
+            Tanımlı Dersler ({filteredSubjects.length})
+          </span>
+        </div>
+
+        {/* Middle Layer: Edge-to-Edge Table / Loading / Error / Empty State */}
+        {isLoading ? (
+          <div className="flex h-48 items-center justify-center gap-2 text-sm text-text-secondary">
+            <Loader2 className="h-5 w-5 animate-spin text-brand" strokeWidth={1.75} aria-hidden="true" />
+            <span>Ders listesi yükleniyor...</span>
+          </div>
+        ) : isError ? (
+          <div role="alert" className="space-y-3 p-5">
+            <Alert variant="destructive" title="Dersler Yüklenemedi">
+              {error instanceof Error ? error.message : 'Ders listesi alınırken bir hata oluştu.'}
+            </Alert>
+            <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
+              Tekrar Dene
+            </Button>
+          </div>
+        ) : filteredSubjects.length === 0 ? (
+          <div className="p-6">
+            <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border-strong bg-surface-subtle/40 px-6 py-10 text-center">
+              <BookOpen className="h-6 w-6 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
+              <p className="text-sm font-medium text-text-primary">
+                {searchTerm
+                  ? 'Arama kriterine uygun ders bulunamadı.'
+                  : 'Henüz tanımlı ders bulunmuyor'}
+              </p>
+              {!searchTerm ? (
+                <p className="max-w-md text-xs leading-relaxed text-text-secondary">
+                  Kurumunuzda henüz bir ders tanımlanmamış. &quot;Yeni Ders Ekle&quot; butonunu kullanarak ilk dersinizi oluşturun.
+                </p>
+              ) : null}
             </div>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {isLoading ? (
-            <div className="flex h-48 items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
-              <span>Ders listesi yükleniyor...</span>
-            </div>
-          ) : isError ? (
-            <div role="alert" className="space-y-3">
-              <Alert variant="destructive" title="Dersler Yüklenemedi">
-                {error instanceof Error ? error.message : 'Ders listesi alınırken bir hata oluştu.'}
-              </Alert>
-              <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
-                Tekrar Dene
-              </Button>
-            </div>
-          ) : filteredSubjects.length === 0 ? (
-            <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
-              {searchTerm
-                ? 'Arama kriterine uygun ders bulunamadı.'
-                : 'Kurumunuzda henüz bir ders tanımlanmamış. "Yeni Ders Ekle" butonunu kullanarak ilk dersinizi oluşturun.'}
-            </div>
-          ) : (
-            <div className="rounded-lg border overflow-x-auto">
-              <Table>
-                <caption className="sr-only">Tanımlı dersler listesi</caption>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">Ders Adı</TableHead>
-                    <TableHead scope="col">Durum</TableHead>
-                    <TableHead scope="col" className="text-right">İşlemler</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredSubjects.map((subject) => (
-                    <TableRow key={subject.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-2 font-semibold text-foreground text-sm">
-                          <BookOpen className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
-                          <span>{subject.name}</span>
-                        </div>
-                      </TableCell>
+        ) : (
+          <Table>
+            <caption className="sr-only">Tanımlı dersler listesi</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">Ders Adı</TableHead>
+                <TableHead scope="col">Durum</TableHead>
+                <TableHead scope="col" className="text-right">İşlemler</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredSubjects.map((subject) => (
+                <TableRow key={subject.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-2.5 text-sm font-medium text-text-primary">
+                      <BookOpen className="h-4 w-4 shrink-0 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{subject.name}</span>
+                    </div>
+                  </TableCell>
 
-                      <TableCell>
-                        <Badge variant="outline" className="text-[11px]">
-                          Aktif Müfredat
-                        </Badge>
-                      </TableCell>
+                  <TableCell>
+                    <Badge variant="success">Aktif Müfredat</Badge>
+                  </TableCell>
 
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSelectedSubjectForTopics(subject)}
-                            className="h-8 text-xs gap-1"
-                            aria-label={`${subject.name} konularını yönet`}
-                          >
-                            <ListOrdered className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                            <span>Konuları Yönet</span>
-                          </Button>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSelectedSubjectForTopics(subject)}
+                        className="h-8 gap-1.5 px-2.5 text-xs hover:border-brand/40 hover:text-brand"
+                        aria-label={`${subject.name} konularını yönet`}
+                      >
+                        <ListOrdered className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Konuları Yönet</span>
+                      </Button>
 
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSelectedSubjectForEdit(subject)}
-                            className="h-8 text-xs gap-1"
-                            aria-label={`${subject.name} dersini düzenle`}
-                          >
-                            <Pencil className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-                            <span>Düzenle</span>
-                          </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setSelectedSubjectForEdit(subject)}
+                        className="h-8 w-8 text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+                        aria-label={`${subject.name} dersini düzenle`}
+                        title="Düzenle"
+                      >
+                        <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        <span className="sr-only">Düzenle</span>
+                      </Button>
 
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSelectedSubjectForDelete(subject)}
-                            className="h-8 text-xs gap-1 text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30"
-                            aria-label={`${subject.name} dersini sil`}
-                          >
-                            <Trash2 className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />
-                            <span>Sil</span>
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setSelectedSubjectForDelete(subject)}
+                        className="h-8 w-8 text-text-secondary hover:bg-danger-bg hover:text-danger-text"
+                        aria-label={`${subject.name} dersini sil`}
+                        title="Sil"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        <span className="sr-only">Sil</span>
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+
+        {/* Bottom Layer: Footer Summary Band */}
+        {!isLoading && !isError ? (
+          <div className="border-t border-border-subtle bg-surface-subtle/40 px-4 py-2.5 font-mono text-xs tabular-nums text-text-secondary">
+            {searchTerm.trim()
+              ? `Filtrelenen: ${filteredSubjects.length} / Toplam ${subjects.length} ders`
+              : `Toplam ${subjects.length} ders kayıtlı`}
+          </div>
+        ) : null}
+      </div>
 
       {/* Modals */}
       <SubjectCreateDialog

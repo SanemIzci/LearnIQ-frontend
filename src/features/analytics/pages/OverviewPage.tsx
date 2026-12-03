@@ -39,20 +39,20 @@ export function OverviewPage() {
   const { data: exams = [] } = useAnalyticsExamsQuery();
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-primary mb-1">
-            <BarChart3 className="h-5 w-5" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-wider">
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Page Header — directly on bg-canvas, separated by subtle bottom hairline */}
+      <header className="flex flex-col gap-4 border-b border-border-subtle pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-brand">
+            <BarChart3 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span className="text-xs font-semibold uppercase tracking-[0.04em]">
               {isAdmin ? 'Kurum & Yönetici Analitiği' : 'Öğretmen Analitik Özeti'}
             </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-text-primary">
             Akademik Genel Bakış &amp; Sınıf Karşılaştırması
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="max-w-3xl text-sm text-text-secondary">
             Kurum genelindeki sınıfların başarı ortalamalarını, sınav katılım oranlarını ve ders bazlı
             performanslarını inceleyin.
           </p>
@@ -65,201 +65,220 @@ export function OverviewPage() {
           onClick={() => {
             void refetchAdmin();
           }}
-          className="gap-1.5 self-start sm:self-auto"
+          className="gap-1.5 self-start shrink-0 sm:self-auto"
         >
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+          <RefreshCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           Yenile
         </Button>
-      </div>
+      </header>
 
-      {/* Admin KPI Cards (When Admin) */}
+      {/* Admin KPI Summary Band (When Admin) */}
       {isAdmin && (
         <>
           {isLoadingAdmin ? (
-            <div className="flex h-32 items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
+            <div className="flex h-32 items-center justify-center gap-2 text-sm text-text-secondary">
+              <Loader2 className="h-5 w-5 animate-spin text-brand" strokeWidth={1.75} aria-hidden="true" />
               <span>Yönetici analitik panosu yükleniyor...</span>
             </div>
           ) : isAdminError || !adminDashboard ? (
-            <div className="rounded-lg border border-muted p-4 text-sm text-muted-foreground">
+            <div className="rounded-xl border border-border-subtle bg-surface p-4 text-sm text-text-secondary">
               Yönetici analitik panosu verisi henüz hazır değil veya veri bulunmuyor.
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Toplam Sınıf Sayısı</CardDescription>
-                  <CardTitle className="text-2xl font-mono text-primary">
+            <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
+              <div className="grid grid-cols-1 gap-px bg-border-subtle sm:grid-cols-2 lg:grid-cols-4">
+                <div className="bg-surface p-5">
+                  <p className="text-xs font-medium uppercase tracking-[0.04em] text-text-secondary">
+                    Toplam Sınıf Sayısı
+                  </p>
+                  <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-brand">
                     {adminDashboard.classroomCount}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground">Aktif şube ve sınıf mevcudu</p>
-                </CardContent>
-              </Card>
+                  </p>
+                  <p className="mt-1 text-xs text-text-secondary">Aktif şube ve sınıf mevcudu</p>
+                </div>
 
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Pozitif Trend Gösterenler</CardDescription>
-                  <CardTitle className="text-2xl font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                    <TrendingUp className="h-5 w-5" aria-hidden="true" />
+                <div className="bg-surface p-5">
+                  <p className="text-xs font-medium uppercase tracking-[0.04em] text-text-secondary">
+                    Pozitif Trend Gösterenler
+                  </p>
+                  <p className="mt-2 flex items-center gap-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight text-success-text">
+                    <TrendingUp className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     {adminDashboard.classrooms.reduce((acc, c) => acc + (c.upTrendCount || 0), 0)}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground">Son sınavda net artıran dersler</p>
-                </CardContent>
-              </Card>
+                  </p>
+                  <p className="mt-1 text-xs text-text-secondary">Son sınavda net artıran dersler</p>
+                </div>
 
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Gelişim İhtiyacı Olanlar</CardDescription>
-                  <CardTitle className="text-2xl font-mono text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
-                    <TrendingDown className="h-5 w-5" aria-hidden="true" />
+                <div className="bg-surface p-5">
+                  <p className="text-xs font-medium uppercase tracking-[0.04em] text-text-secondary">
+                    Gelişim İhtiyacı Olanlar
+                  </p>
+                  <p className="mt-2 flex items-center gap-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight text-danger-text">
+                    <TrendingDown className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     {adminDashboard.classrooms.reduce((acc, c) => acc + (c.downTrendCount || 0), 0)}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground">Son sınavda net düşüşü yaşayanlar</p>
-                </CardContent>
-              </Card>
+                  </p>
+                  <p className="mt-1 text-xs text-text-secondary">Son sınavda net düşüşü yaşayanlar</p>
+                </div>
 
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Kurum Sınav Sayısı</CardDescription>
-                  <CardTitle className="text-2xl font-mono">{exams.length}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground">Oluşturulan toplam deneme sınavı</p>
-                </CardContent>
-              </Card>
+                <div className="bg-surface p-5">
+                  <p className="text-xs font-medium uppercase tracking-[0.04em] text-text-secondary">
+                    Kurum Sınav Sayısı
+                  </p>
+                  <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-text-primary">
+                    {exams.length}
+                  </p>
+                  <p className="mt-1 text-xs text-text-secondary">Oluşturulan toplam deneme sınavı</p>
+                </div>
+              </div>
             </div>
           )}
 
-          {/* Admin Classrooms Performance Grid */}
-          {adminDashboard && adminDashboard.classrooms.length > 0 ? (
-            <Card className="shadow-sm">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <GraduationCap className="h-5 w-5 text-primary" aria-hidden="true" />
-                  <CardTitle as="h2" className="text-base">
-                    Sınıf Bazlı Son Durum ve Başarı Özeti
-                  </CardTitle>
-                </div>
-                <CardDescription>
-                  Her sınıfın en son sınavdaki başarı karnesi ve güçlü/zayıf ders analizi.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {adminDashboard.classrooms.map((cls) => (
-                    <div
-                      key={cls.classroomId}
-                      className="rounded-lg border bg-card p-4 space-y-3 hover:border-primary/40 transition-colors"
-                    >
-                      <div className="flex items-start justify-between gap-2 border-b pb-2">
-                        <div>
-                          <h3 className="font-bold text-sm text-foreground">{cls.classroomName}</h3>
-                          {cls.latestExamTitle ? (
-                            <p className="text-[11px] text-muted-foreground truncate max-w-[200px]">
-                              {cls.latestExamTitle}
-                            </p>
-                          ) : (
-                            <p className="text-[11px] text-muted-foreground">Sınav verisi yok</p>
-                          )}
+          {/* Admin Classrooms Performance Grid — Adaptive columns with zero empty gray blocks */}
+          {adminDashboard && adminDashboard.classrooms.length > 0 ? (() => {
+            const count = adminDashboard.classrooms.length;
+            const gridColsClass =
+              count === 1
+                ? 'grid-cols-1'
+                : count === 2
+                  ? 'grid-cols-1 md:grid-cols-2'
+                  : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+
+            return (
+              <Card className="overflow-hidden">
+                <CardHeader className="border-b border-border-subtle pb-4">
+                  <div className="flex items-center gap-2">
+                    <GraduationCap className="h-[18px] w-[18px] text-brand" strokeWidth={1.75} aria-hidden="true" />
+                    <CardTitle as="h2">Sınıf Bazlı Son Durum ve Başarı Özeti</CardTitle>
+                  </div>
+                  <CardDescription>
+                    Her sınıfın en son sınavdaki başarı karnesi ve güçlü/zayıf ders analizi.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="overflow-hidden p-0">
+                  <div className={cn('-mb-px -mr-px grid bg-surface', gridColsClass)}>
+                    {adminDashboard.classrooms.map((cls) => (
+                      <div
+                        key={cls.classroomId}
+                        className="flex flex-col justify-between border-b border-r border-border-subtle bg-surface transition-colors hover:bg-surface-subtle/25"
+                      >
+                        <div className="space-y-4 p-5">
+                          <div className="flex items-start justify-between gap-2 border-b border-border-subtle pb-3">
+                            <div className="min-w-0">
+                              <h3 className="truncate text-sm font-semibold text-text-primary">
+                                {cls.classroomName}
+                              </h3>
+                              <p className="truncate text-xs text-text-secondary">
+                                {cls.latestExamTitle || 'Sınav verisi yok'}
+                              </p>
+                            </div>
+                            <Badge variant="default" className="shrink-0 font-mono font-semibold tabular-nums">
+                              {cls.avgNet != null ? `${Number(cls.avgNet).toFixed(2)} Net` : '—'}
+                            </Badge>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-3 text-xs">
+                            <div className="space-y-0.5">
+                              <span className="block text-[11px] font-medium text-text-secondary">
+                                En Başarılı Ders
+                              </span>
+                              <span className="block truncate font-semibold text-success-text">
+                                {cls.bestSubjectName || '—'}
+                              </span>
+                              <span className="block font-mono text-[11px] tabular-nums text-text-secondary">
+                                {cls.bestSubjectNet != null ? `${Number(cls.bestSubjectNet).toFixed(2)} Net` : '—'}
+                              </span>
+                            </div>
+
+                            <div className="space-y-0.5">
+                              <span className="block text-[11px] font-medium text-text-secondary">
+                                Gelişim Alanı
+                              </span>
+                              <span className="block truncate font-semibold text-danger-text">
+                                {cls.worstSubjectName || '—'}
+                              </span>
+                              <span className="block font-mono text-[11px] tabular-nums text-text-secondary">
+                                {cls.worstSubjectNet != null ? `${Number(cls.worstSubjectNet).toFixed(2)} Net` : '—'}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                        <Badge variant="secondary" className="font-mono text-xs">
-                          {cls.avgNet != null ? `${Number(cls.avgNet).toFixed(2)} Net` : '—'}
-                        </Badge>
-                      </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="rounded bg-muted/30 p-2 space-y-0.5">
-                          <span className="text-[10px] text-muted-foreground block">En Başarılı Ders</span>
-                          <span className="font-semibold text-emerald-600 dark:text-emerald-400 block truncate">
-                            {cls.bestSubjectName || '—'}
+                        <div className="flex items-center justify-between border-t border-border-subtle bg-surface-subtle/35 px-5 py-3 text-xs">
+                          <span className="font-mono tabular-nums text-text-secondary">
+                            Katılım: %{cls.participationRate != null ? Number(cls.participationRate).toFixed(0) : 0}
                           </span>
-                          <span className="font-mono text-[10px] text-muted-foreground">
-                            {cls.bestSubjectNet != null ? `${Number(cls.bestSubjectNet).toFixed(1)} Net` : ''}
-                          </span>
-                        </div>
-
-                        <div className="rounded bg-muted/30 p-2 space-y-0.5">
-                          <span className="text-[10px] text-muted-foreground block">Gelişim Alanı</span>
-                          <span className="font-semibold text-rose-600 dark:text-rose-400 block truncate">
-                            {cls.worstSubjectName || '—'}
-                          </span>
-                          <span className="font-mono text-[10px] text-muted-foreground">
-                            {cls.worstSubjectNet != null ? `${Number(cls.worstSubjectNet).toFixed(1)} Net` : ''}
-                          </span>
+                          <Link
+                            to={`/staff/classrooms/${cls.classroomId}/analytics`}
+                            className={cn(
+                              buttonVariants({ variant: 'outline', size: 'sm' }),
+                              'h-7 gap-1 px-2.5 text-xs hover:border-brand/40 hover:text-brand'
+                            )}
+                          >
+                            Analitiği Gör
+                            <ArrowRight className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                          </Link>
                         </div>
                       </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })() : null}
 
-                      <div className="flex items-center justify-between text-xs pt-1 border-t">
-                        <span className="text-muted-foreground text-[11px]">
-                          Katılım: %{cls.participationRate != null ? Number(cls.participationRate).toFixed(0) : 0}
-                        </span>
-                        <Link
-                          to={`/staff/classrooms/${cls.classroomId}/analytics`}
-                          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-7 text-xs gap-1')}
-                        >
-                          Analitiği Gör
-                          <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          ) : null}
-
-          {/* Subject Scorecard (Admin only) */}
+          {/* Subject Scorecard (Admin only) — Flush full-bleed Table inside Card */}
           {subjectScorecard && subjectScorecard.subjects.length > 0 ? (
-            <Card className="shadow-sm">
-              <CardHeader>
+            <Card className="overflow-hidden">
+              <CardHeader className="border-b border-border-subtle pb-4">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <CardTitle as="h2" className="text-base">
-                    Ders Performans Karnesi (Tüm Kurum)
-                  </CardTitle>
+                  <BookOpen className="h-[18px] w-[18px] text-brand" strokeWidth={1.75} aria-hidden="true" />
+                  <CardTitle as="h2">Ders Performans Karnesi (Tüm Kurum)</CardTitle>
                 </div>
                 <CardDescription>
                   Kurum genelindeki tüm sınıfların ders bazlı en yüksek, en düşük ve ortalama net puanları.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="rounded-lg border overflow-x-auto">
-                  <Table>
-                    <caption className="sr-only">Kurum geneli ders başarı karnesi</caption>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead scope="col">Ders</TableHead>
-                        <TableHead scope="col" className="text-right">Sınıf Sayısı</TableHead>
-                        <TableHead scope="col" className="text-right">En Yüksek Net</TableHead>
-                        <TableHead scope="col" className="text-right">En Düşük Net</TableHead>
-                        <TableHead scope="col" className="text-right">Ortalama Net</TableHead>
+              <CardContent className="p-0">
+                <Table>
+                  <caption className="sr-only">Kurum geneli ders başarı karnesi</caption>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col">Ders</TableHead>
+                      <TableHead scope="col" className="text-right">Sınıf Sayısı</TableHead>
+                      <TableHead scope="col" className="text-right">En Yüksek Net</TableHead>
+                      <TableHead scope="col" className="text-right">En Düşük Net</TableHead>
+                      <TableHead scope="col" className="text-right">Ortalama Net</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {subjectScorecard.subjects.map((sub) => (
+                      <TableRow key={sub.subjectId}>
+                        <TableCell className="font-semibold text-text-primary">{sub.subjectName}</TableCell>
+                        <TableCell className="text-right font-mono text-xs tabular-nums text-text-secondary">
+                          {sub.classroomCount}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <span className="font-mono text-xs font-medium tabular-nums text-success-text">
+                            {Number(sub.maxNet).toFixed(2)} Net
+                          </span>
+                          <span className="ml-1.5 font-sans text-xs font-normal text-text-muted">
+                            ({sub.bestClassroomName || '—'})
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <span className="font-mono text-xs font-medium tabular-nums text-danger-text">
+                            {Number(sub.minNet).toFixed(2)} Net
+                          </span>
+                          <span className="ml-1.5 font-sans text-xs font-normal text-text-muted">
+                            ({sub.worstClassroomName || '—'})
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right font-mono font-semibold tabular-nums text-brand">
+                          {Number(sub.avgNet).toFixed(2)} Net
+                        </TableCell>
                       </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {subjectScorecard.subjects.map((sub) => (
-                        <TableRow key={sub.subjectId}>
-                          <TableCell className="font-semibold text-foreground">{sub.subjectName}</TableCell>
-                          <TableCell className="text-right font-mono text-xs">{sub.classroomCount}</TableCell>
-                          <TableCell className="text-right font-mono text-xs text-emerald-600 dark:text-emerald-400">
-                            {Number(sub.maxNet).toFixed(2)} Net ({sub.bestClassroomName || '—'})
-                          </TableCell>
-                          <TableCell className="text-right font-mono text-xs text-rose-600 dark:text-rose-400">
-                            {Number(sub.minNet).toFixed(2)} Net ({sub.worstClassroomName || '—'})
-                          </TableCell>
-                          <TableCell className="text-right font-mono font-bold text-primary">
-                            {Number(sub.avgNet).toFixed(2)} Net
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+                    ))}
+                  </TableBody>
+                </Table>
               </CardContent>
             </Card>
           ) : null}
