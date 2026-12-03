@@ -248,4 +248,52 @@ describe('Phase 0 UI Primitives, RoleGuard & Session Expiry Behavior', () => {
     expect(store.getState().ui.mobileNavOpen).toBe(false);
     expect(mainEl.hasAttribute('inert')).toBe(false);
   });
+
+  it('toggles desktop sidebar collapsed state with accessible labels and preserves nav link labels', () => {
+    store.dispatch(
+      setCredentials({
+        auth: {
+          accessToken: 'admin-jwt',
+          refreshToken: 'admin-refresh',
+          role: 'ADMIN',
+          userId: '11111111-1111-1111-1111-111111111111',
+          username: 'admin_ankara',
+        },
+        tenantId: 'tenant_ankara',
+      })
+    );
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={['/staff/overview']}>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route path="/staff/overview" element={<div>Overview Content</div>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </Provider>
+    );
+
+    const sidebar = document.getElementById('primary-sidebar')!;
+    expect(sidebar.className).toContain('lg:w-64');
+
+    const collapseBtn = screen.getByRole('button', { name: 'Kenar çubuğunu daralt' });
+    expect(collapseBtn.getAttribute('aria-expanded')).toBe('true');
+    expect(collapseBtn.getAttribute('aria-controls')).toBe('primary-sidebar');
+
+    fireEvent.click(collapseBtn);
+
+    expect(sidebar.className).toContain('lg:w-16');
+    const expandBtn = screen.getByRole('button', { name: 'Kenar çubuğunu genişlet' });
+    expect(expandBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByRole('link', { name: 'Genel Bakış & Karşılaştırma' })).toBeTruthy();
+
+    fireEvent.click(expandBtn);
+
+    expect(sidebar.className).toContain('lg:w-64');
+    expect(
+      screen.getByRole('button', { name: 'Kenar çubuğunu daralt' }).getAttribute('aria-expanded')
+    ).toBe('true');
+  });
 });

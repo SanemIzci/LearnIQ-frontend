@@ -46,13 +46,13 @@ export function SuperAdminExpiryBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="no-print flex items-center justify-between gap-3 border-b border-warning-border bg-warning-bg px-4 py-2 text-xs font-medium text-warning-text"
+      className="no-print print:hidden flex items-center justify-between gap-3 border-b border-warning-border bg-warning-bg px-4 py-2 text-xs font-medium text-warning-text"
     >
       <div className="flex items-center gap-2">
         <Clock className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span>
           Platform Yöneticisi (SUPER_ADMIN) oturumunuz güvenlik gereği yenileme (refresh) token&apos;ı
-          kullanmaz ve <strong>{remainingSeconds} saniye</strong> içinde sona erecektir.
+          kullanmaz ve <strong className="font-mono tabular-nums">{remainingSeconds} saniye</strong> içinde sona erecektir.
         </span>
       </div>
       <Link

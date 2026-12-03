@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Calendar, FileText, Loader2, Sparkles } from 'lucide-react';
+import { Calendar, FileText, Loader2, Plus } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { tenantQueryKey } from '@/lib/api/queryClient';
 import { useAppDispatch, useAppSelector } from '@/store';
@@ -167,7 +167,7 @@ export function CreateExamDialog({ open, onOpenChange }: CreateExamDialogProps) 
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 Sınavı Oluştur
               </>
             )}
