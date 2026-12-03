@@ -4,13 +4,12 @@ import remarkGfm from 'remark-gfm';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
-  Bot,
   CheckCircle2,
   Clock,
+  FileText,
   Loader2,
   Printer,
   RefreshCw,
-  Sparkles,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Alert } from '@/components/ui/alert';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { pushToast } from '@/store/uiSlice';
+import { cn } from '@/lib/utils';
 import { tenantQueryKey } from '@/lib/api/queryClient';
 import { ApiError } from '@/lib/api/error-parser';
 import { studentPortalApi, useStudentAiReportQuery } from '../api/studentPortalApi';
@@ -85,7 +85,7 @@ export function AiReportCard({ examId }: AiReportCardProps) {
     if (status === 'COMPLETED' || status === 'READY') {
       return (
         <Badge variant="success" className="gap-1">
-          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+          <CheckCircle2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
           Hazır
         </Badge>
       );
@@ -93,7 +93,7 @@ export function AiReportCard({ examId }: AiReportCardProps) {
     if (status === 'PENDING' || status === 'PROCESSING') {
       return (
         <Badge variant="warning" className="gap-1">
-          <Clock className="h-3 w-3" aria-hidden="true" />
+          <Clock className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
           Hazırlanıyor
         </Badge>
       );
@@ -101,7 +101,7 @@ export function AiReportCard({ examId }: AiReportCardProps) {
     if (status === 'FAILED') {
       return (
         <Badge variant="destructive" className="gap-1">
-          <AlertCircle className="h-3 w-3" aria-hidden="true" />
+          <AlertCircle className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
           Başarısız
         </Badge>
       );
@@ -115,11 +115,16 @@ export function AiReportCard({ examId }: AiReportCardProps) {
     report?.status === 'PENDING' || report?.status === 'PROCESSING';
 
   return (
-    <Card className="border-primary/20 shadow-sm print:border-none print:shadow-none">
-      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b bg-muted/20 pb-4">
+    <Card
+      className={cn(
+        'print:rounded-lg print:border-border-strong',
+        !isCompletedOrReady && 'no-print print:hidden'
+      )}
+    >
+      <CardHeader className="flex flex-col gap-3 border-b border-border-subtle bg-surface-subtle/40 pb-4 sm:flex-row sm:items-center sm:justify-between print:bg-surface print:pb-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Bot className="h-5 w-5 text-primary" aria-hidden="true" />
+          <div className="flex flex-wrap items-center gap-2">
+            <FileText className="h-[18px] w-[18px] text-brand" strokeWidth={1.75} aria-hidden="true" />
             <CardTitle as="h2" className="text-lg">
               Yapay Zeka Performans ve Konu Analiz Raporu
             </CardTitle>
@@ -131,7 +136,7 @@ export function AiReportCard({ examId }: AiReportCardProps) {
         </div>
 
         {isCompletedOrReady ? (
-          <div className="flex items-center gap-2 print:hidden">
+          <div className="no-print print:hidden flex items-center gap-2">
             <Button
               type="button"
               variant="outline"
@@ -139,16 +144,16 @@ export function AiReportCard({ examId }: AiReportCardProps) {
               onClick={handlePrint}
               className="gap-1.5 text-xs"
             >
-              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              <Printer className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Yazdır / PDF Olarak Kaydet
             </Button>
           </div>
         ) : null}
       </CardHeader>
 
-      <CardContent className="pt-5 space-y-4">
+      <CardContent className="space-y-4 pt-5 print:pt-4">
         {requestError ? (
-          <div role="alert" aria-live="polite" className="print:hidden">
+          <div role="alert" aria-live="polite" className="no-print print:hidden">
             <Alert variant="destructive" title="AI Raporu Oluşturulamadı">
               {requestError}
             </Alert>
@@ -156,20 +161,18 @@ export function AiReportCard({ examId }: AiReportCardProps) {
         ) : null}
 
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
+          <div className="flex items-center justify-center gap-2 py-8 text-sm text-text-secondary">
+            <Loader2 className="h-5 w-5 animate-spin text-brand" strokeWidth={1.75} aria-hidden="true" />
             <span>Yapay zeka rapor durumu kontrol ediliyor...</span>
           </div>
         ) : isNotFound || (!report && !isError) ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-8 text-center">
-            <div className="rounded-full bg-primary/10 p-3 text-primary">
-              <Sparkles className="h-6 w-6" aria-hidden="true" />
-            </div>
+          <div className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-border-strong bg-surface-subtle/40 px-6 py-10 text-center">
+            <FileText className="h-6 w-6 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
             <div className="max-w-md space-y-1">
-              <p className="text-sm font-semibold text-foreground">
+              <p className="text-sm font-medium text-text-primary">
                 Henüz Yapay Zeka Analiz Raporu Oluşturulmadı
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs leading-relaxed text-text-secondary">
                 Sınav kesinleştikten ve sonucunuz öğretmen tarafından onaylandıktan sonra yapay zeka
                 destekli güçlü/zayıf yön analizinizi oluşturabilirsiniz.
               </p>
@@ -181,9 +184,9 @@ export function AiReportCard({ examId }: AiReportCardProps) {
               className="mt-1 gap-1.5"
             >
               {isRequesting ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <FileText className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               )}
               Yapay Zeka Analiz Raporu Oluştur
             </Button>
@@ -203,7 +206,7 @@ export function AiReportCard({ examId }: AiReportCardProps) {
                 onClick={() => refetch()}
                 className="gap-1.5 text-xs"
               >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Tekrar Dene
               </Button>
               <Button
@@ -213,7 +216,7 @@ export function AiReportCard({ examId }: AiReportCardProps) {
                 disabled={isRequesting}
                 className="gap-1.5 text-xs"
               >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <FileText className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Yeni Rapor Talep Et
               </Button>
             </div>
@@ -222,14 +225,14 @@ export function AiReportCard({ examId }: AiReportCardProps) {
           <div
             role="status"
             aria-live="polite"
-            className="flex flex-col items-center justify-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-8 text-center"
+            className="flex flex-col items-center justify-center gap-3 rounded-xl border border-warning-border bg-warning-bg/50 p-8 text-center"
           >
-            <Loader2 className="h-7 w-7 animate-spin text-amber-600" aria-hidden="true" />
-            <div className="space-y-1 max-w-md">
-              <p className="text-sm font-semibold text-foreground">
+            <Loader2 className="h-6 w-6 animate-spin text-warning-text" strokeWidth={1.75} aria-hidden="true" />
+            <div className="max-w-md space-y-1">
+              <p className="text-sm font-semibold text-text-primary">
                 Yapay Zeka Raporunuz Hazırlanıyor ({report?.status})
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-text-secondary">
                 Ders bazlı netleriniz ve yüzdelik diliminiz analiz ediliyor. Bu ekran her 3 saniyede bir
                 otomatik olarak güncellenmektedir.
               </p>
@@ -248,24 +251,21 @@ export function AiReportCard({ examId }: AiReportCardProps) {
               className="gap-1.5 text-xs"
             >
               {isRequesting ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               )}
               Tekrar Rapor Oluştur
             </Button>
           </div>
         ) : isCompletedOrReady ? (
-          <div className="space-y-4">
-            <div className="prose prose-sm dark:prose-invert max-w-none rounded-lg border bg-card p-5 text-foreground leading-relaxed space-y-3 [&_h1]:text-lg [&_h1]:font-bold [&_h2]:text-base [&_h2]:font-semibold [&_h3]:text-sm [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:bg-muted/50 [&_th]:px-3 [&_th]:py-1.5 [&_th]:text-left [&_td]:border [&_td]:px-3 [&_td]:py-1.5">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {report?.summary || 'Rapor özeti mevcut değil.'}
-              </ReactMarkdown>
-            </div>
+          <div className="max-w-none space-y-3 text-sm leading-relaxed text-text-primary [&_h1]:text-base [&_h1]:font-semibold [&_h1]:text-text-primary [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:text-text-primary [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-text-primary [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-border-strong [&_th]:bg-surface-subtle [&_th]:px-3 [&_th]:py-1.5 [&_th]:text-left [&_th]:text-xs [&_th]:font-medium [&_th]:text-text-secondary [&_td]:border [&_td]:border-border-strong [&_td]:px-3 [&_td]:py-1.5 [&_td]:text-xs [&_td]:tabular-nums">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {report?.summary || 'Rapor özeti mevcut değil.'}
+            </ReactMarkdown>
           </div>
         ) : null}
       </CardContent>
     </Card>
   );
 }
-

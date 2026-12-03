@@ -3,9 +3,9 @@ import {
   AlertCircle,
   Award,
   CheckCircle2,
+  FileText,
   HelpCircle,
   Loader2,
-  Sparkles,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
@@ -123,11 +123,11 @@ export function StudentWeaknessCard({
   }
 
   return (
-    <Card className="shadow-sm">
+    <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b pb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
+            <FileText className="h-5 w-5 text-brand" strokeWidth={1.75} aria-hidden="true" />
             <CardTitle as="h2" className="text-base">
               Ders Güçlü &amp; Geliştirilmesi Gereken Yönler
             </CardTitle>
@@ -149,7 +149,7 @@ export function StudentWeaknessCard({
             {isGeneratingReport ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             ) : (
-              <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <FileText className="h-3.5 w-3.5 text-brand" strokeWidth={1.75} aria-hidden="true" />
             )}
             Öğrenciye Özel AI Raporu Üret
           </Button>

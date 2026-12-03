@@ -2,10 +2,10 @@ import * as React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
+  FileText,
   History,
   Loader2,
   RefreshCw,
-  Sparkles,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -116,7 +116,7 @@ export function StudentAnalyticsPage() {
             {isGeneratingAi ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             ) : (
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <FileText className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             )}
             Öğrenci AI Raporu Üret
           </Button>

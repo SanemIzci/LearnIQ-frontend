@@ -11,6 +11,8 @@ import {
   Home,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Scale,
   ShieldCheck,
   UserCheck,
@@ -119,6 +121,7 @@ export function AppShell() {
   const { user, tenantId } = useAppSelector((state) => state.auth);
   const { mobileNavOpen, toasts } = useAppSelector((state) => state.ui);
   const [tenantSwitchOpen, setTenantSwitchOpen] = React.useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const mainRef = React.useRef<HTMLElement | null>(null);
   const menuButtonRef = React.useRef<HTMLButtonElement | null>(null);
 
@@ -198,7 +201,7 @@ export function AppShell() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-text-primary w-full overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-canvas text-text-primary w-full overflow-x-clip">
       <a
         href="#content"
         className="visually-hidden fixed left-4 top-4 z-50 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-floating"
@@ -208,7 +211,7 @@ export function AppShell() {
 
       <SuperAdminExpiryBanner />
 
-      <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border-subtle bg-surface px-4 lg:px-6">
+      <header className="no-print print:hidden sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border-subtle bg-surface px-4 lg:px-6">
         <div className="flex items-center gap-3">
           <Button
             ref={menuButtonRef}
@@ -263,44 +266,94 @@ export function AppShell() {
         <aside
           id="primary-sidebar"
           className={cn(
-            'no-print fixed inset-y-14 left-0 z-20 w-64 shrink-0 border-r border-border-subtle bg-surface p-3 transition-transform lg:static lg:block lg:translate-x-0',
+            'no-print print:hidden fixed inset-y-14 left-0 z-20 w-64 shrink-0 border-r border-border-subtle bg-surface transition-[width,transform] duration-150 ease-out lg:static lg:self-stretch lg:min-h-[calc(100vh-3.5rem)] lg:translate-x-0',
+            sidebarCollapsed ? 'lg:w-16' : 'lg:w-64',
             mobileNavOpen ? 'block translate-x-0 shadow-floating' : 'hidden -translate-x-full lg:block'
           )}
         >
-          <nav aria-label="Ana menü">
-            <ul className="space-y-1">
-              {visibleNavItems.map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  location.pathname === item.to ||
-                  location.pathname.startsWith(`${item.to}/`);
-                return (
-                  <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={cn(
-                        'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors',
-                        isActive
-                          ? 'bg-brand-soft text-brand font-semibold'
-                          : 'font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
-                      )}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+          <div
+            className={cn(
+              'flex h-full flex-col p-3 max-lg:overflow-y-auto lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)]',
+              sidebarCollapsed && 'lg:px-2'
+            )}
+          >
+            <nav aria-label="Ana menü" className="flex-1">
+              <ul className="space-y-1">
+                {visibleNavItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive =
+                    location.pathname === item.to ||
+                    location.pathname.startsWith(`${item.to}/`);
+                  return (
+                    <li key={item.to} className="relative">
+                      <Link
+                        to={item.to}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={cn(
+                          'group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors',
+                          sidebarCollapsed && 'lg:justify-center lg:px-0 lg:py-2',
+                          isActive
+                            ? 'bg-brand-soft text-brand font-semibold'
+                            : 'font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
+                        )}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <span className={cn('truncate', sidebarCollapsed && 'lg:sr-only')}>
+                          {item.label}
+                        </span>
+                        {sidebarCollapsed ? (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none invisible absolute left-full top-1/2 z-40 ml-2.5 hidden -translate-y-1/2 whitespace-nowrap rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-floating transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 lg:block"
+                          >
+                            {item.label}
+                          </span>
+                        ) : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="mt-auto hidden border-t border-border-subtle pt-3 lg:block">
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed((prev) => !prev)}
+                aria-label={sidebarCollapsed ? 'Kenar çubuğunu genişlet' : 'Kenar çubuğunu daralt'}
+                aria-expanded={!sidebarCollapsed}
+                aria-controls="primary-sidebar"
+                title={sidebarCollapsed ? 'Kenar çubuğunu genişlet' : 'Kenar çubuğunu daralt'}
+                className={cn(
+                  'group relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary',
+                  sidebarCollapsed && 'lg:justify-center lg:px-0'
+                )}
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                )}
+                {!sidebarCollapsed ? (
+                  <span className="truncate">Menüyü Daralt</span>
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none invisible absolute left-full top-1/2 z-40 ml-2.5 hidden -translate-y-1/2 whitespace-nowrap rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-floating transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 lg:block"
+                  >
+                    Menüyü Genişlet
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
         </aside>
 
         <main
           ref={mainRef}
           id="content"
           tabIndex={-1}
-          className="print-container flex-1 min-w-0 p-4 lg:p-6"
+          className="print-container flex-1 min-w-0 p-4 lg:p-6 print:p-0"
         >
           <Outlet />
         </main>
@@ -310,7 +363,7 @@ export function AppShell() {
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"
+        className="no-print print:hidden fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"
       >
         {toasts.map((toast) => (
           <div

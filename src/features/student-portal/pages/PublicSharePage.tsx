@@ -45,28 +45,41 @@ export function PublicSharePage() {
       : 'Paylaşım bağlantısı geçersiz, süresi dolmuş veya iptal edilmiş olabilir.';
 
   return (
-    <div className="min-h-screen bg-muted/20 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl space-y-6">
-        {/* Top Banner */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border bg-card p-5 shadow-sm">
+    <div className="min-h-screen bg-canvas px-4 py-8 sm:px-6 lg:px-8 print:min-h-0 print:bg-surface print:p-0">
+      <div className="mx-auto max-w-4xl space-y-6 print:max-w-none print:space-y-4">
+        {/* Resmi Baskı Başlığı */}
+        <div className="print-only border-b border-border-strong pb-3">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm font-bold tracking-tight text-brand">LearnIQ</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+              PAYLAŞILAN ÖĞRENCİ SINAV KARNESİ
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs text-text-secondary">
+            LearnIQ kriptografik imzalı salt okunur sınav sonuç özeti
+          </p>
+        </div>
+
+        {/* Ekran Üst Başlığı */}
+        <div className="no-print print:hidden flex flex-col gap-4 border-b border-border-subtle pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <GraduationCap className="h-5 w-5" aria-hidden="true" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand/20 bg-brand-soft text-brand">
+              <GraduationCap className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-semibold tracking-[-0.02em] text-text-primary">
                   Paylaşılan Öğrenci Sınav Karnesi
                 </h1>
                 <Badge variant="secondary">Salt Okunur Anlık Görüntü</Badge>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="mt-0.5 text-xs text-text-secondary">
                 LearnIQ kriptografik imzalı sınav sonuç özeti
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 print:hidden">
+          <div className="flex items-center gap-2">
             {snapshot ? (
               <Button
                 type="button"
@@ -74,7 +87,7 @@ export function PublicSharePage() {
                 size="sm"
                 onClick={() => window.print()}
               >
-                <Printer className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                <Printer className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 Yazdır / PDF
               </Button>
             ) : null}
@@ -89,21 +102,19 @@ export function PublicSharePage() {
         {/* Loading State */}
         {isLoading ? (
           <Card aria-busy="true">
-            <CardContent className="py-12 text-center space-y-3">
-              <div className="mx-auto h-8 w-48 animate-pulse rounded bg-muted" />
-              <p className="text-sm text-muted-foreground">
+            <CardContent className="space-y-3 py-12 text-center">
+              <div className="mx-auto h-8 w-48 animate-pulse rounded bg-surface-subtle" />
+              <p className="text-sm text-text-secondary">
                 Paylaşılan karne doğrulanıyor ve yükleniyor...
               </p>
             </CardContent>
           </Card>
         ) : isError || !snapshot ? (
-          <Card className="border-destructive/40">
+          <Card className="border-danger-border">
             <CardHeader>
-              <div className="flex items-center gap-2 text-destructive">
-                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-                <CardTitle as="h2" className="text-base">
-                  Karne Görüntülenemedi
-                </CardTitle>
+              <div className="flex items-center gap-2 text-danger-text">
+                <AlertTriangle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                <CardTitle as="h2">Karne Görüntülenemedi</CardTitle>
               </div>
               <CardDescription>
                 Paylaşım bağlantısı doğrulanamadı veya geçerlilik süresi sona erdi.
@@ -112,7 +123,7 @@ export function PublicSharePage() {
             <CardContent className="space-y-4">
               <div
                 role="alert"
-                className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                className="rounded-lg border border-danger-border bg-danger-bg p-3 text-sm text-danger-text"
               >
                 {errorMessage}
               </div>
@@ -130,85 +141,73 @@ export function PublicSharePage() {
           </Card>
         ) : (
           <>
-            {/* 5 Scorecard Metrics */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Toplam Net</CardDescription>
-                  <CardTitle className="text-2xl font-mono text-primary">
+            {/* 5 Karne Metriği Özet Bandı */}
+            <div className="print-break-avoid overflow-hidden rounded-xl border border-border-subtle bg-surface print:rounded-lg print:border-border-strong">
+              <div className="-mb-px -mr-px grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 print:grid-cols-5">
+                <div className="border-b border-r border-border-subtle p-4 print:border-border-strong print:p-3">
+                  <p className="text-xs font-medium text-text-secondary">Toplam Net</p>
+                  <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-brand print:text-lg">
                     {snapshot.netScore.toFixed(2)}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground">Kesinleşmiş net skoru</p>
-                </CardContent>
-              </Card>
+                  </p>
+                  <p className="mt-1 text-[11px] text-text-muted">Kesinleşmiş net skoru</p>
+                </div>
 
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Sınıf Sıralaması</CardDescription>
-                  <CardTitle className="text-2xl font-mono">
+                <div className="border-b border-r border-border-subtle p-4 print:border-border-strong print:p-3">
+                  <p className="text-xs font-medium text-text-secondary">Sınıf Sıralaması</p>
+                  <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-text-primary print:text-lg">
                     {snapshot.classRank != null && snapshot.classRank > 0
                       ? `#${snapshot.classRank}`
                       : '—'}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground">Sınıf içi derece</p>
-                </CardContent>
-              </Card>
+                  </p>
+                  <p className="mt-1 text-[11px] text-text-muted">Sınıf içi derece</p>
+                </div>
 
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Okul Sıralaması</CardDescription>
-                  <CardTitle className="text-2xl font-mono">
+                <div className="border-b border-r border-border-subtle p-4 print:border-border-strong print:p-3">
+                  <p className="text-xs font-medium text-text-secondary">Okul Sıralaması</p>
+                  <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-text-primary print:text-lg">
                     {snapshot.schoolRank != null && snapshot.schoolRank > 0
                       ? `#${snapshot.schoolRank}`
                       : '—'}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground">Kurum geneli derece</p>
-                </CardContent>
-              </Card>
+                  </p>
+                  <p className="mt-1 text-[11px] text-text-muted">Kurum geneli derece</p>
+                </div>
 
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Yüzdelik Dilim</CardDescription>
-                  <CardTitle className="text-2xl font-mono text-emerald-600 dark:text-emerald-400">
+                <div className="border-b border-r border-border-subtle p-4 print:border-border-strong print:p-3">
+                  <p className="text-xs font-medium text-text-secondary">Yüzdelik Dilim</p>
+                  <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-success-text print:text-lg">
                     {snapshot.percentile != null ? `%${snapshot.percentile.toFixed(1)}` : '—'}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground">Başarı yüzdeliği</p>
-                </CardContent>
-              </Card>
+                  </p>
+                  <p className="mt-1 text-[11px] text-text-muted">Başarı yüzdeliği</p>
+                </div>
 
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Sınıf Ortalaması</CardDescription>
-                  <CardTitle className="text-2xl font-mono">
+                <div className="border-b border-r border-border-subtle p-4 print:border-border-strong print:p-3">
+                  <p className="text-xs font-medium text-text-secondary">Sınıf Ortalaması</p>
+                  <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-text-primary print:text-lg">
                     {snapshot.classAverage != null ? snapshot.classAverage.toFixed(2) : '—'}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground">Sınıf net ortalaması</p>
-                </CardContent>
-              </Card>
+                  </p>
+                  <p className="mt-1 text-[11px] text-text-muted">Sınıf net ortalaması</p>
+                </div>
+              </div>
             </div>
 
-            {/* Top 3 Leaderboard Snapshot */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between gap-2">
+            {/* Sınıf İlk 3 Başarı Sıralaması */}
+            <Card className="print-break-avoid print:rounded-lg print:border-border-strong">
+              <CardHeader className="border-b border-border-subtle pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Trophy className="h-4 w-4 text-amber-500" aria-hidden="true" />
-                    <CardTitle as="h2" className="text-base">
-                      Sınıf İlk 3 Başarı Sıralaması
-                    </CardTitle>
+                    <Trophy
+                      className="h-[18px] w-[18px] text-warning-text"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <CardTitle as="h2">Sınıf İlk 3 Başarı Sıralaması</CardTitle>
                   </div>
                   <Badge variant="outline">
-                    <ShieldCheck className="mr-1 h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                    <ShieldCheck
+                      className="h-3.5 w-3.5 text-success-text"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                     KVKK Uyumlu Görünüm
                   </Badge>
                 </div>
@@ -217,17 +216,17 @@ export function PublicSharePage() {
                   olarak listelenir.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-0">
                 {!snapshot.top3Students || snapshot.top3Students.length === 0 ? (
-                  <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-                    <Users className="mx-auto h-6 w-6 mb-1.5 opacity-60" aria-hidden="true" />
-                    Sınıf sıralama verisi bulunmuyor.
+                  <div className="m-5 flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-strong bg-surface-subtle/40 px-6 py-8 text-center text-sm text-text-secondary">
+                    <Users className="h-6 w-6 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Sınıf sıralama verisi bulunmuyor.</span>
                   </div>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="w-20">Derece</TableHead>
+                        <TableHead className="w-24">Derece</TableHead>
                         <TableHead>Öğrenci</TableHead>
                         <TableHead className="text-right">Net Skoru</TableHead>
                       </TableRow>
@@ -235,16 +234,20 @@ export function PublicSharePage() {
                     <TableBody>
                       {snapshot.top3Students.map((student) => (
                         <TableRow key={`${student.rank}-${student.displayName ?? 'anon'}`}>
-                          <TableCell className="font-mono font-bold">
-                            <span className="inline-flex items-center gap-1">
-                              <Award className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />#
-                              {student.rank}
+                          <TableCell className="font-mono font-semibold tabular-nums">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Award
+                                className="h-3.5 w-3.5 text-warning-text"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                              #{student.rank}
                             </span>
                           </TableCell>
-                          <TableCell className="font-medium">
+                          <TableCell className="font-medium text-text-primary">
                             {student.displayName ?? student.maskedName ?? 'Gizli Öğrenci'}
                           </TableCell>
-                          <TableCell className="text-right font-mono font-semibold text-primary">
+                          <TableCell className="text-right font-mono font-semibold tabular-nums text-brand">
                             {student.netScore.toFixed(2)}
                           </TableCell>
                         </TableRow>
@@ -255,10 +258,10 @@ export function PublicSharePage() {
               </CardContent>
             </Card>
 
-            {/* Footer note */}
-            <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+            {/* Footer Note */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-3 text-xs text-text-secondary">
               <span className="inline-flex items-center gap-1.5">
-                <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+                <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Bu karne paylaşım anındaki kesinleşmiş sınav verilerini yansıtır.
               </span>
               <span>LearnIQ Akademik Analitik Platformu</span>
